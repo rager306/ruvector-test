@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/rager306/ruvector-test/raw/main/registry/schema/feature-claim.schema.json",
   "title": "ruVector feature claim registry",
-  "description": "LLM-friendly registry of capability claims consumed by the ruvector-test verification harness (R001). Claims describe what is tested; results (verdicts) live elsewhere and must not be encoded here.",
+  "description": "LLM-friendly registry of capability claims consumed by the ruvector-test verification harness (R001). Claims describe what is tested; results (verdicts) live elsewhere and must not be encoded here. Composite claims (kind=composite) must declare dependencies on stable unit check ids that must pass before the composite runs (R012).",
   "type": "object",
   "required": ["version", "claims"],
   "additionalProperties": false,
@@ -25,12 +25,12 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "description": "Stable check identifier used as history key across ruVector releases (R005). Must match ^U-[A-Z0-9-]+$ for unit/infra/composite claims.",
+          "description": "Stable check identifier used as history key across ruVector releases (R005). Unit/infra ids match ^U-[A-Z0-9-]+$; composite ids match ^C-[A-Z0-9-]+$.",
           "type": "string",
-          "pattern": "^U-[A-Z0-9-]+$"
+          "pattern": "^(U|C)-[A-Z0-9-]+$"
         },
         "kind": {
-          "description": "Check kind. M001 ships only `unit` checks; `infra` reserved for env/registry/log probes (S02); `composite` reserved for later waves (R012).",
+          "description": "Check kind. `unit` covers single-capability checks; `infra` covers env/registry/log probes; `composite` chains multiple units end-to-end (R012) and requires a non-empty dependencies array.",
           "type": "string",
           "enum": ["unit", "infra", "composite"]
         },
@@ -50,8 +50,34 @@
         "legacy_label": {
           "description": "Original verify.rs label (e.g. #1 RVF create) for migration traceability. Optional.",
           "type": "string"
+        },
+        "dependencies": {
+          "description": "Stable unit check ids that must pass (Verdict::Works or SkipEnv) before this composite runs. Required for kind=composite; optional otherwise. Duplicate ids are rejected.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^U-[A-Z0-9-]+$"
+          },
+          "uniqueItems": true
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": { "const": "composite" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "required": ["dependencies"],
+            "properties": {
+              "dependencies": { "minItems": 1 }
+            }
+          }
+        }
+      ]
     },
     "env_requirements": {
       "type": "object",

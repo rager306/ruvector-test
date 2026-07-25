@@ -102,6 +102,27 @@
         "requires_simd": false
       },
       "legacy_label": "Embedder path"
+    },
+    {
+      "id": "C-RAG-01",
+      "kind": "composite",
+      "title": "RAG end-to-end (embed → store → query → rerank)",
+      "description": "Composite scenario chaining a small document set through HashEmbedding, VectorDB insert, similarity query, and optional BM25+RRF rerank. Asserts the top retrieved document matches the expected one. Depends on the embedder path unit and the BM25 hybrid unit passing first.",
+      "dependencies": ["U-EMB-PATH", "U-HYB-10"]
+    },
+    {
+      "id": "C-DUAL-01",
+      "kind": "composite",
+      "title": "Dual-store persistence cross-join (RVF + redb round-trip)",
+      "description": "Composite scenario that writes vectors to an RvfStore and metadata nodes to a redb-backed GraphDB, closes both, reopens both, and confirms the cross-store join (vector id → metadata node) survives. Depends on the RVF persistence unit and the dual persistence unit passing first.",
+      "dependencies": ["U-RVF-04", "U-DUAL-16"]
+    },
+    {
+      "id": "C-GRAPH-01",
+      "kind": "composite",
+      "title": "Cypher multi-hop query (parse → semantic → traverse)",
+      "description": "Composite scenario that parses a Cypher query, runs semantic analysis, executes the plan against a small graph, and asserts the 2-hop reachability set matches the expected nodes. Depends on the Cypher parse unit and the RAG multi-hop unit passing first.",
+      "dependencies": ["U-CYPHER-13", "U-RAG-14"]
     }
   ]
 }

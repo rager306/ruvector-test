@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use ruvector_test::adapters::env_probe_adapter::EnvProbeAdapter;
-use ruvector_test::adapters::executors::all_legacy_executors;
+use ruvector_test::adapters::executors::all_executors;
 use ruvector_test::adapters::registry_json::JsonFileRegistry;
 use ruvector_test::adapters::report_sink::{JsonReportSink, MdReportSink, ReportSink};
 use ruvector_test::adapters::suite_sink::JsonSuiteSink;
@@ -60,7 +60,7 @@ fn main() -> ExitCode {
     // (3) Build orchestrator + executors.
     let layout = LogsLayout::new_for_run(&run_id).with_root(&crate_root);
     let mut orch = SuiteOrchestrator::new(&run_id, layout.clone());
-    for exec in all_legacy_executors() {
+    for exec in all_executors() {
         orch.register(exec);
     }
 

@@ -115,9 +115,9 @@ mod tests {
             .load_claims()
             .expect("sample registry must validate against schema");
 
-        assert_eq!(claims.len(), 9, "exactly nine legacy claims expected");
+        assert_eq!(claims.len(), 12, "exactly 12 claims expected (9 unit + 3 composite)");
 
-        let expected_ids = [
+        let expected_unit_ids = [
             "U-RVF-01",
             "U-RVF-04",
             "U-HYB-10",
@@ -128,20 +128,47 @@ mod tests {
             "U-DUAL-16",
             "U-EMB-PATH",
         ];
+        let expected_composite_ids = ["C-RAG-01", "C-DUAL-01", "C-GRAPH-01"];
         let actual_ids: Vec<&str> = claims.iter().map(|c| c.id.as_str()).collect();
-        for id in expected_ids.iter() {
+        for id in expected_unit_ids.iter() {
             assert!(
                 actual_ids.contains(id),
-                "expected id {id} missing from registry; got {:?}",
+                "expected unit id {id} missing from registry; got {:?}",
+                actual_ids
+            );
+        }
+        for id in expected_composite_ids.iter() {
+            assert!(
+                actual_ids.contains(id),
+                "expected composite id {id} missing from registry; got {:?}",
                 actual_ids
             );
         }
 
-        // All claims are unit kind for M001.
-        assert!(
-            claims.iter().all(|c| c.kind == CheckKind::Unit),
-            "all sample claims must be unit kind in M001"
-        );
+        // All unit claims are unit kind for M001.
+        let unit_claims: Vec<_> = claims.iter().filter(|c| c.kind == CheckKind::Unit).collect();
+        assert_eq!(unit_claims.len(), 9, "expected 9 unit claims");
+        let composite_claims: Vec<_> = claims
+            .iter()
+            .filter(|c| c.kind == CheckKind::Composite)
+            .collect();
+        assert_eq!(composite_claims.len(), 3, "expected 3 composite claims");
+
+        // Every composite must have non-empty dependencies on unit ids.
+        for composite in &composite_claims {
+            assert!(
+                !composite.dependencies.is_empty(),
+                "composite {} must declare dependencies",
+                composite.id
+            );
+            for dep in &composite.dependencies {
+                assert!(
+                    dep.starts_with("U-"),
+                    "composite {} dependency {dep} must be a unit id",
+                    composite.id
+                );
+            }
+        }
 
         // Every claim has a title and non-empty description.
         assert!(
@@ -239,5 +266,92 @@ mod tests {
         std::fs::remove_dir_all(&p).ok();
         std::fs::create_dir_all(&p).expect("mkdir tempdir");
         p
+    }
+
+    #[test]
+    fn registry_rejects_composite_without_dependencies() {
+        let bad_doc = serde_json::json!({
+            "version": 1,
+            "claims": [
+                {
+                    "id": "C-NO-DEPS",
+                    "kind": "composite",
+                    "title": "missing deps",
+                    "description": "composite without dependencies array"
+                }
+            ]
+        });
+        let dir = tempdir_for("no_composite_deps");
+        std::fs::create_dir_all(dir.join("registry/schema")).expect("mkdir schema");
+        std::fs::write(
+            dir.join("registry/schema/feature-claim.schema.json"),
+            std::fs::read(crate_root().join(DEFAULT_SCHEMA_PATH)).expect("read schema"),
+        )
+        .expect("write schema");
+        let claims_path = dir.join("registry/features.sample.json");
+        std::fs::write(&claims_path, serde_json::to_vec_pretty(&bad_doc).expect("encode"))
+            .expect("write claims");
+
+        let registry = JsonFileRegistry::new(
+            claims_path,
+            dir.join(DEFAULT_SCHEMA_PATH),
+        );
+        let err = registry
+            .load_claims()
+            .expect_err("composite without dependencies must fail schema");
+        assert!(
+            matches!(err, RegistryError::SchemaInvalid(_)),
+            "expected SchemaInvalid, got {err:?}"
+        );
+    }
+
+    #[test]
+    fn registry_rejects_duplicate_dependency_in_composite() {
+        let bad_doc = serde_json::json!({
+            "version": 1,
+            "claims": [
+                {
+                    "id": "C-DUP-DEPS",
+                    "kind": "composite",
+                    "title": "dup deps",
+                    "description": "composite with duplicate dependency ids",
+                    "dependencies": ["U-EMB-PATH", "U-EMB-PATH"]
+                }
+            ]
+        });
+        let dir = tempdir_for("dup_composite_deps");
+        std::fs::create_dir_all(dir.join("registry/schema")).expect("mkdir schema");
+        std::fs::write(
+            dir.join("registry/schema/feature-claim.schema.json"),
+            std::fs::read(crate_root().join(DEFAULT_SCHEMA_PATH)).expect("read schema"),
+        )
+        .expect("write schema");
+        let claims_path = dir.join("registry/features.sample.json");
+        std::fs::write(&claims_path, serde_json::to_vec_pretty(&bad_doc).expect("encode"))
+            .expect("write claims");
+
+        let registry = JsonFileRegistry::new(
+            claims_path,
+            dir.join(DEFAULT_SCHEMA_PATH),
+        );
+        let err = registry
+            .load_claims()
+            .expect_err("duplicate dependencies must fail schema");
+        assert!(
+            matches!(err, RegistryError::SchemaInvalid(_)),
+            "expected SchemaInvalid, got {err:?}"
+        );
+    }
+
+    #[test]
+    fn registry_loads_composite_dependencies_roundtrip() {
+        // The in-repo sample includes C-RAG-01 with [U-EMB-PATH, U-HYB-10].
+        let registry = JsonFileRegistry::sample(crate_root());
+        let claims = registry.load_claims().expect("sample must load");
+        let rag = claims
+            .iter()
+            .find(|c| c.id == "C-RAG-01")
+            .expect("C-RAG-01 must be in sample");
+        assert_eq!(rag.dependencies, vec!["U-EMB-PATH", "U-HYB-10"]);
     }
 }

@@ -7,7 +7,6 @@
 use serde::{Deserialize, Serialize};
 
 use crate::domain::env_req::EnvRequirements;
-
 /// Kind of check. `Unit` covers M001's nine legacy checks; `Infra` is reserved
 /// for environment/registry/log probes; `Composite` is reserved for later waves
 /// (R012 defers composites).
@@ -37,6 +36,11 @@ pub struct CheckSpec {
     /// Legacy verify.rs label (e.g. "#1 RVF create") for migration traceability.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub legacy_label: Option<String>,
+    /// Stable unit check ids that must pass (Works or SkipEnv) before this
+    /// composite runs. Empty for unit/infra claims; required non-empty for
+    /// kind=composite (R012). serde default keeps older registry JSON valid.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub dependencies: Vec<String>,
 }
 
 impl CheckSpec {
@@ -48,7 +52,18 @@ impl CheckSpec {
             description: String::new(),
             env_requirements: EnvRequirements::none(),
             legacy_label: None,
+            dependencies: Vec::new(),
         }
+    }
+
+    /// Read-only access to the dependencies array.
+    pub fn dependencies(&self) -> &[String] {
+        &self.dependencies
+    }
+
+    /// True when this claim is a composite (chains multiple units).
+    pub fn is_composite(&self) -> bool {
+        matches!(self.kind, CheckKind::Composite)
     }
 }
 
@@ -65,6 +80,7 @@ mod tests {
             description: "Create RvfStore with dimension 1024, Cosine, RvText".to_string(),
             env_requirements: EnvRequirements::none(),
             legacy_label: Some("#1 RVF create".to_string()),
+            dependencies: Vec::new(),
         };
         let json = serde_json::to_string_pretty(&spec).expect("serialize spec");
         let back: CheckSpec = serde_json::from_str(&json).expect("deserialize spec");
@@ -94,5 +110,35 @@ mod tests {
         let back: CheckSpec = serde_json::from_str(json).expect("deserialize spec");
         assert_eq!(back.env_requirements, EnvRequirements::none());
         assert_eq!(back.legacy_label, None);
+        assert!(back.dependencies.is_empty(), "unit without dependencies must default to empty");
+    }
+
+    #[test]
+    fn domain_check_spec_composite_roundtrips_with_dependencies() {
+        let spec = CheckSpec {
+            id: "C-RAG-01".to_string(),
+            kind: CheckKind::Composite,
+            title: "RAG end-to-end".to_string(),
+            description: "embed → insert → query → rerank".to_string(),
+            env_requirements: EnvRequirements::none(),
+            legacy_label: None,
+            dependencies: vec!["U-EMB-PATH".to_string(), "U-HYB-10".to_string()],
+        };
+        let json = serde_json::to_string(&spec).expect("serialize composite spec");
+        // dependencies must be present in serialized output.
+        assert!(json.contains("U-EMB-PATH"));
+        assert!(json.contains("U-HYB-10"));
+        let back: CheckSpec = serde_json::from_str(&json).expect("deserialize composite spec");
+        assert_eq!(back, spec);
+        assert!(back.is_composite());
+        assert_eq!(back.dependencies(), &["U-EMB-PATH", "U-HYB-10"]);
+    }
+
+    #[test]
+    fn domain_check_spec_unit_skips_empty_dependencies_in_serialization() {
+        // skip_serializing_if = Vec::is_empty must omit the field for unit specs.
+        let spec = CheckSpec::new("U-RVF-01", CheckKind::Unit, "RVF create");
+        let json = serde_json::to_string(&spec).expect("serialize unit");
+        assert!(!json.contains("dependencies"), "empty dependencies must be skipped: {json}");
     }
 }

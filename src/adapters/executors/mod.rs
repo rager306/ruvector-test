@@ -5,6 +5,10 @@
 //! orchestrator dispatches by id; isolation (catch_unwind) is handled by the
 //! orchestrator, so executors may freely panic without affecting siblings.
 
+pub mod composite;
+pub mod composite_dual;
+pub mod composite_graph;
+pub mod composite_rag;
 pub mod cypher;
 pub mod dual_storage;
 pub mod embedder;
@@ -28,6 +32,27 @@ pub fn all_legacy_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> 
         Box::new(dual_storage::DualStorageExecutor::new()),
         Box::new(dual_storage::DualPersistenceExecutor::new()),
         Box::new(embedder::EmbedderPathExecutor::new()),
+    ]
+}
+
+/// Build the full set of executors including composites (M004). Returns both
+/// unit executors (in registry id order) and composite executors. The verify
+/// bin uses this so the orchestrator can dispatch composites alongside units.
+pub fn all_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> {
+    let mut all = all_legacy_executors();
+    all.push(Box::new(composite_rag::CRagCompositeExecutor::new()));
+    all.push(Box::new(composite_dual::CDualCompositeExecutor::new()));
+    all.push(Box::new(composite_graph::CGraphCompositeExecutor::new()));
+    all
+}
+
+/// Return only the composite executors (M004). Used by dispatchers that need
+/// to gate composites on prior unit results.
+pub fn all_composite_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> {
+    vec![
+        Box::new(composite_rag::CRagCompositeExecutor::new()),
+        Box::new(composite_dual::CDualCompositeExecutor::new()),
+        Box::new(composite_graph::CGraphCompositeExecutor::new()),
     ]
 }
 
