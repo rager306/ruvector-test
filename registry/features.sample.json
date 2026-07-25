@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "U-RVF-01",
+      "kind": "unit",
+      "title": "RVF store create (1024d, RvText, Cosine)",
+      "description": "Create an RvfStore at dimension 1024 with Cosine distance metric and DomainProfile::RvText. Proves the rvf-runtime store can be constructed with advertised parameters.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      },
+      "legacy_label": "#1 RVF create"
+    },
+    {
+      "id": "U-RVF-04",
+      "kind": "unit",
+      "title": "RVF persistence (close, reopen, query)",
+      "description": "Ingest a vector into an RvfStore, close it, reopen the file, and confirm the vector is queryable. Proves on-disk persistence for the RVF store.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false,
+        "min_disk_mb": 16
+      },
+      "legacy_label": "#4 RVF persistence"
+    },
+    {
+      "id": "U-HYB-10",
+      "kind": "unit",
+      "title": "BM25 hybrid (RRF fusion)",
+      "description": "Build a BM25 sparse index and a dense index, run reciprocal rank fusion (RRF) over both result sets, and verify fused ordering is non-trivial.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      },
+      "legacy_label": "#10 BM25 hybrid"
+    },
+    {
+      "id": "U-GNN-11-12",
+      "kind": "unit",
+      "title": "GNN reranking (NoisyScore / GnnDiffusion / GnnMincut / ExactL2)",
+      "description": "Exercise four CandidateReranker implementations against a candidate list and confirm each produces a deterministic, non-empty reranked order with sensible top candidate.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      },
+      "legacy_label": "#11/#12 GNN reranking"
+    },
+    {
+      "id": "U-CYPHER-13",
+      "kind": "unit",
+      "title": "Cypher parse + semantic analysis",
+      "description": "Run three representative Cypher queries (MATCH/WHERE/RETURN/LIMIT) through the parser and the semantic analyzer. All three must parse and pass semantic checks.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      },
+      "legacy_label": "#13 Cypher parse + semantic"
+    },
+    {
+      "id": "U-RAG-14",
+      "kind": "unit",
+      "title": "RAG multi-hop (2-hop traversal)",
+      "description": "Build a small graph and confirm a two-hop traversal via get_outgoing_edges reaches the expected destination node set.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      },
+      "legacy_label": "#14 RAG multi-hop"
+    },
+    {
+      "id": "U-DUAL-15",
+      "kind": "unit",
+      "title": "Dual storage (RVF + redb) create",
+      "description": "Construct both an RvfStore and a redb-backed GraphDB and confirm both stores accept writes without error.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false,
+        "min_disk_mb": 16
+      },
+      "legacy_label": "#15 Dual storage"
+    },
+    {
+      "id": "U-DUAL-16",
+      "kind": "unit",
+      "title": "Dual persistence (RVF + redb survive reopen)",
+      "description": "Write to both RvfStore and redb GraphDB, close, reopen, and confirm both stores retain their data.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false,
+        "min_disk_mb": 16
+      },
+      "legacy_label": "#16 Dual persistence"
+    },
+    {
+      "id": "U-EMB-PATH",
+      "kind": "unit",
+      "title": "Embedder path (HashEmbedding + VectorDB insert)",
+      "description": "Embed a document via HashEmbedding and insert the resulting vector into a VectorDB (HNSW). Confirms the embedder-to-database wiring path works end-to-end.",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      },
+      "legacy_label": "Embedder path"
+    }
+  ]
+}

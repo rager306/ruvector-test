@@ -11,7 +11,13 @@ ruvector-gnn-rerank = { path = "/root/vendor-source/ruvector/crates/ruvector-gnn
 ruvector-hybrid = { path = "/root/vendor-source/ruvector/crates/ruvector-hybrid" }
 rvf-runtime = { path = "/root/vendor-source/ruvector/crates/rvf/rvf-runtime" }
 rvf-types = { path = "/root/vendor-source/ruvector/crates/rvf/rvf-types" }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+jsonschema = { version = "0.17", default-features = false }
+
+[lib]
+name = "ruvector_test"
+path = "src/lib.rs"
 
 [[bin]]
 name = "knowql"

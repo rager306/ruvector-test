@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rager306/ruvector-test/raw/main/registry/schema/feature-claim.schema.json",
+  "title": "ruVector feature claim registry",
+  "description": "LLM-friendly registry of capability claims consumed by the ruvector-test verification harness (R001). Claims describe what is tested; results (verdicts) live elsewhere and must not be encoded here.",
+  "type": "object",
+  "required": ["version", "claims"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "description": "Registry shape version. Bump only on backwards-incompatible changes to claim structure.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/claim" }
+    }
+  },
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "required": ["id", "kind", "title", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable check identifier used as history key across ruVector releases (R005). Must match ^U-[A-Z0-9-]+$ for unit/infra/composite claims.",
+          "type": "string",
+          "pattern": "^U-[A-Z0-9-]+$"
+        },
+        "kind": {
+          "description": "Check kind. M001 ships only `unit` checks; `infra` reserved for env/registry/log probes (S02); `composite` reserved for later waves (R012).",
+          "type": "string",
+          "enum": ["unit", "infra", "composite"]
+        },
+        "title": {
+          "description": "Short human-readable title (Markdown-friendly).",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "description": "What the check proves. Must be specific enough that an LLM/agent can extend or review it without reading Rust.",
+          "type": "string",
+          "minLength": 1
+        },
+        "env_requirements": {
+          "$ref": "#/$defs/env_requirements"
+        },
+        "legacy_label": {
+          "description": "Original verify.rs label (e.g. #1 RVF create) for migration traceability. Optional.",
+          "type": "string"
+        }
+      }
+    },
+    "env_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requires_llm": {
+          "type": "boolean",
+          "default": false
+        },
+        "requires_simd": {
+          "type": "boolean",
+          "default": false
+        },
+        "min_disk_mb": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "default": null
+        }
+      }
+    }
+  }
+}
