@@ -86,6 +86,9 @@ pub fn evaluate_dod(run_dir: impl AsRef<Path>) -> DodReport {
     // DOD-NO-MIX: no testdata/ inside logs/.
     checks.push(check_no_testdata_inside_logs(&run_dir));
 
+    // DOD-INVENTORY: inventory.json exists and parses as InventoryProbePayload.
+    checks.push(check_inventory_json(&run_dir));
+
     DodReport { run_dir, checks }
 }
 
@@ -242,6 +245,34 @@ fn check_no_testdata_inside_logs(run_dir: &Path) -> DodCheck {
     DodCheck::pass(id, desc)
 }
 
+/// DOD-INVENTORY: inventory.json must exist and parse. We accept both the
+/// available and unavailable payloads — the invariant is that the file exists
+/// and is well-formed, so the inventory step actually ran.
+fn check_inventory_json(run_dir: &Path) -> DodCheck {
+    let id = "DOD-INVENTORY";
+    let desc = "inventory.json exists, parses, and carries gitnexus_available";
+    let path = run_dir.join("inventory.json");
+    if !path.exists() {
+        return DodCheck::fail(id, desc, format!("missing: {}", path.display()));
+    }
+    let raw = match std::fs::read_to_string(&path) {
+        Ok(s) => s,
+        Err(e) => return DodCheck::fail(id, desc, format!("read error: {e}")),
+    };
+    let value: serde_json::Value = match serde_json::from_str(&raw) {
+        Ok(v) => v,
+        Err(e) => return DodCheck::fail(id, desc, format!("parse error: {e}")),
+    };
+    if value.get("gitnexus_available").is_none() {
+        return DodCheck::fail(
+            id,
+            desc,
+            "missing gitnexus_available field".to_string(),
+        );
+    }
+    DodCheck::pass(id, desc)
+}
+
 /// Read suite.jsonl as Vec<RunResult>.
 fn read_suite_jsonl(path: &Path) -> std::io::Result<Vec<RunResult>> {
     use std::io::BufRead;
@@ -325,8 +356,58 @@ mod tests {
         let root = tempdir("pass");
         let run_dir = write_full_run(&root, "rid_pass", &sample_results());
 
+        // write_full_run does not write inventory.json; add it here so the run
+        // satisfies DOD-INVENTORY.
+        write_stub_inventory(&run_dir, true);
+
         let report = evaluate_dod(&run_dir);
         assert!(report.all_passed(), "expected all pass: {:?}", report.failed());
+    }
+
+    #[test]
+    fn dod_fails_when_inventory_missing() {
+        let root = tempdir("no_inv");
+        let run_dir = write_full_run(&root, "rid_no_inv", &sample_results());
+        // No inventory.json written.
+
+        let report = evaluate_dod(&run_dir);
+        let failed: Vec<_> = report.failed();
+        assert!(
+            failed.iter().any(|c| c.id == "DOD-INVENTORY"),
+            "expected DOD-INVENTORY failure"
+        );
+    }
+
+    #[test]
+    fn dod_passes_when_inventory_unavailable_payload() {
+        // gitnexus_available=false is still a pass — the file exists and is
+        // well-formed.
+        let root = tempdir("inv_unavail");
+        let run_dir = write_full_run(&root, "rid_inv_unavail", &sample_results());
+        write_stub_inventory(&run_dir, false);
+
+        let report = evaluate_dod(&run_dir);
+        let failed: Vec<_> = report.failed();
+        assert!(
+            !failed.iter().any(|c| c.id == "DOD-INVENTORY"),
+            "DOD-INVENTORY must pass for unavailable payload"
+        );
+    }
+
+    fn write_stub_inventory(run_dir: &Path, available: bool) {
+        let payload = serde_json::json!({
+            "queried_at": "20260725T2146Z",
+            "gitnexus_available": available,
+            "node_count": if available { 100 } else { 0 },
+            "edge_count": if available { 200 } else { 0 },
+            "capability_surfaces": if available {
+                serde_json::Value::Array(vec![serde_json::Value::String("RvfStore".to_string())])
+            } else {
+                serde_json::Value::Array(vec![])
+            },
+        });
+        std::fs::write(run_dir.join("inventory.json"), payload.to_string())
+            .expect("write inventory.json");
     }
 
     #[test]

@@ -1745,7 +1745,7 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "ruvector-core"
-version = "2.2.3"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "bincode 2.0.1",
@@ -1772,7 +1772,7 @@ dependencies = [
 
 [[package]]
 name = "ruvector-gnn-rerank"
-version = "2.2.3"
+version = "2.3.0"
 dependencies = [
  "rand 0.8.7",
  "rand_distr",
@@ -1781,7 +1781,7 @@ dependencies = [
 
 [[package]]
 name = "ruvector-graph"
-version = "2.2.3"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "bincode 2.0.1",

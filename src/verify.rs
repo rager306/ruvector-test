@@ -15,6 +15,9 @@ use std::process::ExitCode;
 
 use ruvector_test::adapters::env_probe_adapter::EnvProbeAdapter;
 use ruvector_test::adapters::executors::all_executors;
+use ruvector_test::adapters::executors::composite_llm;
+use ruvector_test::adapters::gitnexus_inventory::GitNexusInventoryAdapter;
+use ruvector_test::adapters::inventory_probe_adapter::{write_inventory_snapshot, LogsLayoutInventoryExt};
 use ruvector_test::adapters::registry_json::JsonFileRegistry;
 use ruvector_test::adapters::report_sink::{JsonReportSink, MdReportSink, ReportSink};
 use ruvector_test::adapters::suite_sink::JsonSuiteSink;
@@ -46,6 +49,25 @@ fn main() -> ExitCode {
     };
     let run_id = preflight.run_id.clone();
     let snapshot = EnvSnapshot_from_payload(&preflight.payload);
+
+    // (1b) Inventory snapshot — always writes inventory.json even on unavailable.
+    let inventory_adapter = GitNexusInventoryAdapter::new();
+    let inventory_payload = match write_inventory_snapshot(
+        &LogsLayout::new_for_run(&run_id).with_root(&crate_root),
+        &inventory_adapter,
+    ) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("inventory snapshot write failed: {e}");
+            return ExitCode::from(2);
+        }
+    };
+
+    // (1c) Set the LLM snapshot for CLlmSmokeCompositeExecutor.
+    composite_llm::set_llm_snapshot(
+        preflight.payload.llm_models.clone(),
+        preflight.payload.llm_endpoint.clone(),
+    );
 
     // (2) Load registry.
     let registry = JsonFileRegistry::sample(&crate_root);
@@ -139,6 +161,13 @@ fn main() -> ExitCode {
     println!("  Suite:   {}", layout.suite_jsonl_path().display());
     println!("  Summary: {}", layout.summary_json_path().display());
     println!("           {}", layout.summary_md_path().display());
+    println!("  Inventory: gitnexus_available={}, nodes={}, surfaces={}",
+             inventory_payload.gitnexus_available,
+             inventory_payload.node_count,
+             inventory_payload.capability_surfaces.len());
+    println!("  LLM: available={}, models={}",
+             preflight.payload.llm_api_available,
+             preflight.payload.llm_models.len());
 
     // (8) Exit code: failure if any non-SkipEnv verdict is not Works.
     let failure = results.iter().any(|r| {
@@ -172,6 +201,9 @@ fn EnvSnapshot_from_payload(
     ruvector_test::ports::env_probe::EnvSnapshot {
         simd_available: payload.simd_available,
         llm_available: payload.llm_available,
+        llm_api_available: !payload.llm_models.is_empty(),
+        llm_models: payload.llm_models.clone(),
+        llm_endpoint: Some(payload.llm_endpoint.clone()),
         ruvector_git_sha: payload.ruvector_git_sha.clone(),
     }
 }

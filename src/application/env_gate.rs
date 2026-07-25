@@ -45,10 +45,10 @@ pub fn decide_with(
             "simd unavailable but required",
         ));
     }
-    if req.requires_llm && !snapshot.llm_available {
+    if req.requires_llm && snapshot.llm_models.is_empty() {
         return GateDecision::Skip(skip_env_result(
             check_id,
-            "llm endpoint unreachable but required",
+            "llm endpoint returned no models (requires_llm=true)",
         ));
     }
     GateDecision::Run
@@ -68,9 +68,19 @@ mod tests {
     use crate::domain::EnvRequirements;
 
     fn snap(simd: bool, llm: bool) -> EnvSnapshot {
+        // When `llm` is true, populate llm_models with a stub so the new gate
+        // (which checks llm_models.is_empty()) treats it as available.
+        let llm_models = if llm {
+            vec!["stub-model".to_string()]
+        } else {
+            Vec::new()
+        };
         EnvSnapshot {
             simd_available: simd,
             llm_available: llm,
+            llm_api_available: llm,
+            llm_models,
+            llm_endpoint: None,
             ruvector_git_sha: None,
         }
     }

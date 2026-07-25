@@ -92,15 +92,112 @@ impl SystemProbe {
         TcpStream::connect_timeout(&parsed, Duration::from_millis(200)).is_ok()
     }
 
+    /// Probe the LLM endpoint by issuing an actual `GET /v1/models` HTTP/1.0
+    /// request over a raw TCP connection. Returns Some(model_ids) when the
+    /// endpoint responds with a 200 and a parseable JSON body containing a
+    /// top-level `data` array; None on any failure (connection refused,
+    /// timeout, non-200, parse error). Stronger signal than probe_llm() because
+    /// it verifies the API is actually serving, not just listening.
+    ///
+    /// We deliberately avoid pulling in an HTTP client crate: the request is a
+    /// fixed tiny string and the response body is small. The 500ms timeout
+    /// covers both connect + read.
+    pub fn probe_llm_api(&self) -> Option<Vec<String>> {
+        let addr: SocketAddr = self.llm_endpoint.parse().ok()?;
+        let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(500)).ok()?;
+        let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+        let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
+
+        let request = b"GET /v1/models HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+        use std::io::Write;
+        if stream.write_all(request).is_err() {
+            return None;
+        }
+
+        let mut buf = Vec::with_capacity(8192);
+        use std::io::Read;
+        let _ = stream.read_to_end(&mut buf);
+        let body = String::from_utf8_lossy(&buf);
+
+        // Status line must start with HTTP/1. 200.
+        let status_ok = body
+            .lines()
+            .next()
+            .map(|line| line.contains(" 200 ") || line.contains(" 200\r") || line.ends_with(" 200"))
+            .unwrap_or(false);
+        if !status_ok {
+            return None;
+        }
+
+        // Body is the part after the blank line separating headers from body.
+        let json_body = body
+            .split("\r\n\r\n")
+            .nth(1)
+            .or_else(|| body.split("\n\n").nth(1))
+            .unwrap_or(body.as_ref());
+
+        extract_models_from_response(json_body)
+    }
+
     /// Build an EnvSnapshot from system signals. Does NOT include vendor sha —
     /// that is filled by the EnvProbeAdapter composing this probe with
     /// VendorReleaseProbe.
     pub fn snapshot_partial(&self) -> EnvSnapshot {
+        let llm_models = self.probe_llm_api().unwrap_or_default();
+        let llm_api_available = !llm_models.is_empty();
         EnvSnapshot {
             simd_available: self.detect_simd(),
             llm_available: self.probe_llm(),
+            llm_api_available,
+            llm_models,
+            llm_endpoint: Some(format!("http://{}/v1", self.llm_endpoint)),
             ruvector_git_sha: None,
         }
+    }
+}
+
+/// Parse the OpenAI-compatible `{ "data": [{ "id": "..." }, ...] }` shape
+/// from a /v1/models JSON body. Returns Some(ids) when at least one id was
+/// extracted; None otherwise.
+///
+/// We intentionally avoid a heavyweight JSON parser here to keep the probe
+/// dependency-free. The parser is a tiny ad-hoc extractor that looks for
+/// `"id"` keys inside the `data` array.
+fn extract_models_from_response(body: &str) -> Option<Vec<String>> {
+    // Locate the top-level `data` array.
+    let data_idx = body.find("\"data\"")?;
+    let after_key = &body[data_idx..];
+    let start = after_key.find('[')?;
+    let end = after_key.rfind(']')?;
+    if end <= start {
+        return None;
+    }
+    let array_body = &after_key[start..=end];
+
+    // Extract every `"id"` value from the array.
+    let mut ids = Vec::new();
+    let mut rest = array_body;
+    while let Some(id_pos) = rest.find("\"id\"") {
+        rest = &rest[id_pos + 4..];
+        // Skip whitespace and the colon.
+        let after = rest.trim_start();
+        let after = after.strip_prefix(':').unwrap_or(after);
+        let after = after.trim_start();
+        // Must start with a quote to be a string id.
+        if let Some(s) = after.strip_prefix('"') {
+            if let Some(end_quote) = s.find('"') {
+                ids.push(s[..end_quote].to_string());
+                rest = &s[end_quote + 1..];
+                continue;
+            }
+        }
+        break;
+    }
+
+    if ids.is_empty() {
+        None
+    } else {
+        Some(ids)
     }
 }
 
@@ -169,5 +266,71 @@ mod tests {
         let probe = SystemProbe::new();
         let snap = crate::ports::EnvProbe::probe(&probe).expect("probe must not error");
         assert_eq!(snap.ruvector_git_sha, None);
+    }
+
+    #[test]
+    fn extract_models_parses_openai_compatible_data_array() {
+        let body = r#"{"object":"list","data":[{"id":"minimax/MiniMax-M3","object":"model"},{"id":"agnes-ai-free/agnes-2.5-flash","object":"model"}]}"#;
+        let models = extract_models_from_response(body).expect("must parse");
+        assert_eq!(
+            models,
+            vec!["minimax/MiniMax-M3", "agnes-ai-free/agnes-2.5-flash"]
+        );
+    }
+
+    #[test]
+    fn extract_models_returns_none_for_missing_data_key() {
+        let body = r#"{"object":"list"}"#;
+        assert!(extract_models_from_response(body).is_none());
+    }
+
+    #[test]
+    fn extract_models_returns_none_for_empty_data_array() {
+        let body = r#"{"data":[]}"#;
+        assert!(extract_models_from_response(body).is_none());
+    }
+
+    #[test]
+    fn probe_llm_api_returns_models_from_mock_endpoint() {
+        // Mock an OpenAI-compatible /v1/models endpoint on a random localhost
+        // port. Returns the bound address (as host:port) so the probe can
+        // target it.
+        let mock_addr = spawn_mock_models_server();
+
+        let probe = SystemProbe::new().with_llm_endpoint(mock_addr.to_string());
+        let models = probe.probe_llm_api().expect("mock endpoint must respond");
+        assert_eq!(models, vec!["mock-model-a", "mock-model-b"]);
+    }
+
+    #[test]
+    fn probe_llm_api_returns_none_for_unreachable_port() {
+        let probe = SystemProbe::new().with_llm_endpoint("127.0.0.1:9");
+        assert!(probe.probe_llm_api().is_none());
+    }
+
+    /// Spawn a tiny mock TCP server that responds to any request with a canned
+    /// OpenAI-compatible /v1/models body. Returns the bound address as
+    /// host:port so the test can target it.
+    fn spawn_mock_models_server() -> std::net::SocketAddr {
+        use std::io::Write;
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind mock");
+        let addr = listener.local_addr().expect("local addr");
+        std::thread::spawn(move || {
+            // Serve a handful of requests then exit.
+            for _ in 0..4 {
+                let (mut stream, _) = match listener.accept() {
+                    Ok(p) => p,
+                    Err(_) => break,
+                };
+                let body = r#"{"data":[{"id":"mock-model-a"},{"id":"mock-model-b"}]}"#;
+                let response = format!(
+                    "HTTP/1.0 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+                let _ = stream.write_all(response.as_bytes());
+            }
+        });
+        addr
     }
 }

@@ -28,6 +28,11 @@ pub struct EnvProbePayload {
     pub simd_available: bool,
     /// True when the LLM endpoint accepted a TCP connection.
     pub llm_available: bool,
+    /// True when the LLM endpoint served /v1/models with at least one model.
+    pub llm_api_available: bool,
+    /// Model ids reported by /v1/models (empty when endpoint unavailable).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub llm_models: Vec<String>,
     /// LLM endpoint that was probed.
     pub llm_endpoint: String,
     /// OS string (std::env::consts::OS).
@@ -112,6 +117,8 @@ pub fn run_preflight(config: PreflightConfig) -> std::io::Result<PreflightOutput
         ruvector_git_sha: snapshot.ruvector_git_sha.clone(),
         simd_available: snapshot.simd_available,
         llm_available: snapshot.llm_available,
+        llm_api_available: snapshot.llm_api_available,
+        llm_models: snapshot.llm_models.clone(),
         llm_endpoint: probe.system().llm_endpoint().to_string(),
         os: probe.system().os().to_string(),
         arch: probe.system().arch().to_string(),
@@ -147,6 +154,8 @@ mod tests {
             ruvector_git_sha: Some("abc123def456".to_string()),
             simd_available: true,
             llm_available: false,
+            llm_api_available: false,
+            llm_models: Vec::new(),
             llm_endpoint: "127.0.0.1:20128".to_string(),
             os: "linux".to_string(),
             arch: "x86_64".to_string(),
@@ -165,6 +174,8 @@ mod tests {
             ruvector_git_sha: None,
             simd_available: false,
             llm_available: false,
+            llm_api_available: false,
+            llm_models: Vec::new(),
             llm_endpoint: "127.0.0.1:20128".to_string(),
             os: "linux".to_string(),
             arch: "x86_64".to_string(),

@@ -2,6 +2,8 @@
 
 pub mod env_probe_adapter;
 pub mod executors;
+pub mod gitnexus_inventory;
+pub mod inventory_probe_adapter;
 pub mod registry_json;
 pub mod report_sink;
 pub mod suite_sink;

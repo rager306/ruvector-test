@@ -16,9 +16,19 @@ pub struct EnvSnapshot {
     /// True when at least one SIMD extension is detected.
     #[serde(default)]
     pub simd_available: bool,
-    /// True when the LLM endpoint responded to a probe.
+    /// True when the LLM endpoint responded to a TCP liveness probe (legacy).
     #[serde(default)]
     pub llm_available: bool,
+    /// True when the LLM endpoint responded to /v1/models with at least one model.
+    /// Stronger signal than llm_available — implies the API actually serves.
+    #[serde(default)]
+    pub llm_api_available: bool,
+    /// Model ids reported by /v1/models (empty when endpoint unavailable).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub llm_models: Vec<String>,
+    /// LLM endpoint URL used by the probe (e.g. http://127.0.0.1:20128/v1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
     /// Free-form vendor revision pin (e.g. git sha of ruVector).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ruvector_git_sha: Option<String>,
