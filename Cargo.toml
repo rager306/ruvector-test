@@ -1,0 +1,22 @@
+[package]
+name = "ruvector-test"
+version = "0.1.0"
+edition = "2021"
+description = "Capability verification harness for ruVector embedded stack (RVF + redb + HNSW + Cypher + GNN + hybrid)"
+
+[dependencies]
+ruvector-core = { path = "/root/vendor-source/ruvector/crates/ruvector-core", default-features = false, features = ["storage", "hnsw", "simd", "parallel"] }
+ruvector-graph = { path = "/root/vendor-source/ruvector/crates/ruvector-graph", default-features = false, features = ["full"] }
+ruvector-gnn-rerank = { path = "/root/vendor-source/ruvector/crates/ruvector-gnn-rerank" }
+ruvector-hybrid = { path = "/root/vendor-source/ruvector/crates/ruvector-hybrid" }
+rvf-runtime = { path = "/root/vendor-source/ruvector/crates/rvf/rvf-runtime" }
+rvf-types = { path = "/root/vendor-source/ruvector/crates/rvf/rvf-types" }
+serde_json = "1"
+
+[[bin]]
+name = "knowql"
+path = "src/main.rs"
+
+[[bin]]
+name = "verify"
+path = "src/verify.rs"
