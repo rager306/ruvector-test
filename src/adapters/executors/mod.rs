@@ -9,6 +9,7 @@ pub mod composite;
 pub mod composite_dual;
 pub mod composite_graph;
 pub mod composite_llm;
+pub mod composite_llm_rag;
 pub mod composite_math;
 pub mod composite_rag;
 pub mod composite_solver;
@@ -55,6 +56,7 @@ pub fn all_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> {
     all.push(Box::new(composite_dual::CDualCompositeExecutor::new()));
     all.push(Box::new(composite_graph::CGraphCompositeExecutor::new()));
     all.push(Box::new(composite_llm::CLlmSmokeCompositeExecutor::new()));
+    all.push(Box::new(composite_llm_rag::CLlmRagCompositeExecutor::new()));
     all.push(Box::new(composite_solver::CSolverCompositeExecutor::new()));
     all.push(Box::new(composite_math::CMathCompositeExecutor::new()));
     all
@@ -68,6 +70,7 @@ pub fn all_composite_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor
         Box::new(composite_dual::CDualCompositeExecutor::new()),
         Box::new(composite_graph::CGraphCompositeExecutor::new()),
         Box::new(composite_llm::CLlmSmokeCompositeExecutor::new()),
+        Box::new(composite_llm_rag::CLlmRagCompositeExecutor::new()),
         Box::new(composite_solver::CSolverCompositeExecutor::new()),
         Box::new(composite_math::CMathCompositeExecutor::new()),
     ]

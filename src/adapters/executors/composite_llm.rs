@@ -20,13 +20,13 @@ thread_local! {
     /// Snapshot of the LLM endpoint state set by the bin before orchestration.
     /// Defaults to "unavailable" so unit tests that forget to set it get a
     /// SkipEnv verdict rather than a panic.
-    static LLM_SNAPSHOT: RefCell<LlmSnapshot> = RefCell::new(LlmSnapshot::default());
+    pub static LLM_SNAPSHOT: RefCell<LlmSnapshot> = RefCell::new(LlmSnapshot::default());
 }
 
 #[derive(Debug, Clone, Default)]
-struct LlmSnapshot {
-    models: Vec<String>,
-    endpoint: Option<String>,
+pub struct LlmSnapshot {
+    pub models: Vec<String>,
+    pub endpoint: Option<String>,
 }
 
 /// Rich context-seeking prompt. Asking for a substantive 3-paragraph answer
@@ -189,7 +189,7 @@ impl CompositeExecutor for CLlmSmokeCompositeExecutor {
 /// No fall-forward to arbitrary models — masking D005 failures behind other
 /// providers would hide real problems. The user asked to verify the two
 /// named models specifically, so we test only them.
-fn choose_d005_models(models: &[String]) -> Vec<String> {
+pub fn choose_d005_models(models: &[String]) -> Vec<String> {
     const D005_MODELS: &[&str] = &[
         "agnes-ai-free/agnes-2.5-flash",
         "minimax/MiniMax-M3",
@@ -207,7 +207,7 @@ fn choose_d005_models(models: &[String]) -> Vec<String> {
 /// assistant message content on success. Uses a raw TCP + HTTP/1.0 request to
 /// avoid pulling in an HTTP client dependency. Read timeout is generous (20s)
 /// because cold-start inference on a local gateway can be slow.
-fn post_chat_completion(
+pub fn post_chat_completion(
     endpoint: &str,
     model: &str,
     prompt: &str,

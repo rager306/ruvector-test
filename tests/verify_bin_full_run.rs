@@ -2,7 +2,7 @@
 //!
 //! Spawns the compiled verify bin against a tempdir crate root so it does not
 //! touch the real logs/ tree. Asserts:
-//! - exit code is 0 (all 19 checks should Work or SkipEnv)
+//! - exit code is 0 (all 20 checks should Work or SkipEnv)
 //! - logs/<run_id>/env.json exists
 //! - logs/<run_id>/suite.jsonl exists with at least 9 lines
 //! - logs/<run_id>/checks/*.log exist for every stable id
@@ -107,7 +107,7 @@ fn verify_bin_full_run_produces_expected_artifacts() {
         inventory_json.display()
     );
 
-    // suite.jsonl must exist with >= 19 lines.
+    // suite.jsonl must exist with >= 20 lines.
     let suite_jsonl = run_dir.join("suite.jsonl");
     assert!(
         suite_jsonl.exists(),
@@ -121,7 +121,7 @@ fn verify_bin_full_run_produces_expected_artifacts() {
         .map(String::from)
         .collect();
     assert!(
-        lines.len()  >= 19,
+        lines.len()  >= 20,
         "suite.jsonl must contain >=9 records, got {}: {}",
         lines.len(),
         lines.join("\n")

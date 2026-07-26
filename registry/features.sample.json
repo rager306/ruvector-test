@@ -176,6 +176,17 @@
       "dependencies": ["U-EMB-PATH"]
     },
     {
+      "id": "C-LLM-RAG-01",
+      "kind": "composite",
+      "title": "Closed-loop RAG with LLM answer (functional multi-turn)",
+      "description": "Functional RAG composite: (1) BM25+RRF hybrid retrieval surfaces a document containing a unique synthetic fact the LLM cannot know from training; (2) baseline LLM turn asks the question without context and must NOT produce the fact; (3) RAG turn provides the retrieved doc as context and the LLM MUST produce the fact. The contrast proves retrieval and LLM synthesis compose correctly. Short-circuits to SKIP(env) when D005 models are unavailable.",
+      "env_requirements": {
+        "requires_llm": true,
+        "requires_simd": false
+      },
+      "dependencies": ["U-EMB-PATH", "U-HYB-10", "C-LLM-01"]
+    },
+    {
       "id": "C-SOLVER-01",
       "kind": "composite",
       "title": "Solver+graph composite (Neumann on cycle graph Laplacian)",

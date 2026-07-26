@@ -52,11 +52,11 @@
           "type": "string"
         },
         "dependencies": {
-          "description": "Stable unit check ids that must pass (Verdict::Works or SkipEnv) before this composite runs. Required for kind=composite; optional otherwise. Duplicate ids are rejected.",
+          "description": "Stable check ids that must pass (Verdict::Works or SkipEnv) before this composite runs. May reference unit ids (U-*) or composite ids (C-*) when a composite builds on another composite. Required for kind=composite; optional otherwise. Duplicate ids are rejected.",
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^U-[A-Z0-9-]+$"
+            "pattern": "^(U|C)-[A-Z0-9-]+$"
           },
           "uniqueItems": true
         }
