@@ -1,5 +1,6 @@
 //! Application ring — orchestration entry points.
 
+pub mod cypher_engine;
 pub mod dod;
 pub mod env_gate;
 pub mod logs;
