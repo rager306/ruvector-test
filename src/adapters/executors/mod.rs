@@ -9,6 +9,7 @@ pub mod composite;
 pub mod composite_dual;
 pub mod composite_graph;
 pub mod composite_llm;
+pub mod composite_math;
 pub mod composite_rag;
 pub mod composite_solver;
 pub mod cypher;
@@ -17,6 +18,7 @@ pub mod embedder;
 pub mod gnn;
 pub mod graph;
 pub mod hybrid;
+pub mod math_spherical;
 pub mod rvf;
 pub mod solver;
 
@@ -36,6 +38,7 @@ pub fn all_legacy_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> 
         Box::new(dual_storage::DualPersistenceExecutor::new()),
         Box::new(embedder::EmbedderPathExecutor::new()),
         Box::new(solver::SolverNeumannExecutor::new()),
+        Box::new(math_spherical::SphericalDistanceExecutor::new()),
     ]
 }
 
@@ -49,10 +52,11 @@ pub fn all_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> {
     all.push(Box::new(composite_graph::CGraphCompositeExecutor::new()));
     all.push(Box::new(composite_llm::CLlmSmokeCompositeExecutor::new()));
     all.push(Box::new(composite_solver::CSolverCompositeExecutor::new()));
+    all.push(Box::new(composite_math::CMathCompositeExecutor::new()));
     all
 }
 
-/// Return only the composite executors (M004 + M005 + M006). Used by dispatchers that need
+/// Return only the composite executors (M004 + M005 + M006 + M007). Used by dispatchers that need
 /// to gate composites on prior unit results.
 pub fn all_composite_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> {
     vec![
@@ -61,6 +65,7 @@ pub fn all_composite_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor
         Box::new(composite_graph::CGraphCompositeExecutor::new()),
         Box::new(composite_llm::CLlmSmokeCompositeExecutor::new()),
         Box::new(composite_solver::CSolverCompositeExecutor::new()),
+        Box::new(composite_math::CMathCompositeExecutor::new()),
     ]
 }
 

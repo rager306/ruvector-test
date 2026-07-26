@@ -118,7 +118,7 @@ fn process_proof_full_run_satisfies_dod() {
     assert!(summary_md_path.exists(), "summary.md missing");
 
     let summary = read_summary_json(&summary_path).expect("read summary.json");
-    assert!(summary.total_checks >= 15, "expected >=15 total_checks");
+    assert!(summary.total_checks >= 17, "expected >=17 total_checks");
     assert_eq!(
         summary.total_checks as usize,
         summary.results.len(),

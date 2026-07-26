@@ -10,6 +10,7 @@ ruvector-graph = { path = "/root/vendor-source/ruvector/crates/ruvector-graph", 
 ruvector-gnn-rerank = { path = "/root/vendor-source/ruvector/crates/ruvector-gnn-rerank" }
 ruvector-hybrid = { path = "/root/vendor-source/ruvector/crates/ruvector-hybrid" }
 ruvector-solver = { path = "/root/vendor-source/ruvector/crates/ruvector-solver" }
+ruvector-math = { path = "/root/vendor-source/ruvector/crates/ruvector-math" }
 rvf-runtime = { path = "/root/vendor-source/ruvector/crates/rvf/rvf-runtime" }
 rvf-types = { path = "/root/vendor-source/ruvector/crates/rvf/rvf-types" }
 serde = { version = "1", features = ["derive"] }

@@ -114,6 +114,16 @@
       }
     },
     {
+      "id": "U-MATH-01",
+      "kind": "unit",
+      "title": "Spherical geodesic distance smoke (S^2 in R^3)",
+      "description": "Construct two orthogonal unit vectors on the 3-sphere (north pole [1,0,0] and an equator point [0,1,0]), compute the great-circle geodesic distance via ruvector-math spherical::SphericalSpace, and assert the result matches the analytical pi/2 within 1e-9. Proves the ruvector-math crate compiles into the harness and the spherical surface distance API is numerically correct (R015 wave 2).",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      }
+    },
+    {
       "id": "C-RAG-01",
       "kind": "composite",
       "title": "RAG end-to-end (embed → store → query → rerank)",
@@ -151,6 +161,13 @@
       "title": "Solver+graph composite (Neumann on cycle graph Laplacian)",
       "description": "Composite scenario that builds a small directed cycle graph, constructs its Laplacian-like SDD matrix, runs the ruvector-solver Neumann-series solver, and asserts convergence with the expected uniform stationary distribution. Proves the solver composes with graph construction logic (R015 wave 1, R012 composite pattern). Depends on the solver neumann unit and the Cypher parse unit passing first.",
       "dependencies": ["U-SOLVER-01", "U-CYPHER-13"]
+    },
+    {
+      "id": "C-MATH-01",
+      "kind": "composite",
+      "title": "Math+solver composite (spherical distance matrix via Neumann solver)",
+      "description": "Composite scenario that builds four unit vectors on S^2, computes the pairwise great-circle distance matrix via ruvector-math spherical, embeds it into a strictly-diagonally-dominant linear system with a diagonal shift, runs ruvector-solver Neumann-series solver, and asserts convergence with the expected uniform solution. Proves ruvector-math and ruvector-solver compose correctly (R015 wave 2, R012 composite pattern). Depends on the spherical unit and the solver neumann unit passing first.",
+      "dependencies": ["U-MATH-01", "U-SOLVER-01"]
     }
   ]
 }
