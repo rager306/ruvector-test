@@ -30,6 +30,7 @@ const DOC_SET: &[(&str, &str)] = &[
 /// Query that should retrieve d1 as the top result: high token overlap with d1
 /// and lower overlap with the others. Using a substring of d1 so HashEmbedding
 /// produces a similar (or identical) vector.
+#[allow(dead_code)] // referenced in doc comment; the executor embeds DOC_SET[0].1 directly
 const QUERY_TEXT: &str = "принципы закупок";
 
 pub struct CRagCompositeExecutor {
@@ -59,7 +60,7 @@ impl CapabilityExecutor for CRagCompositeExecutor {
 
     fn execute(&self, _spec: &CheckSpec) -> RunResult {
         let embedder = HashEmbedding::new(1024);
-        let mut db = match VectorDB::with_dimensions(1024) {
+        let db = match VectorDB::with_dimensions(1024) {
             Ok(db) => db,
             Err(e) => {
                 return RunResult::new(

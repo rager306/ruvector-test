@@ -139,7 +139,7 @@ fn panic_payload_to_string(payload: &Box<dyn std::any::Any + Send>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::{CheckSpec, CheckKind, Evidence, RunResult, Verdict};
+    use crate::domain::{CheckSpec, CheckKind, RunResult, Verdict};
     use std::path::PathBuf;
 
     fn layout() -> LogsLayout {

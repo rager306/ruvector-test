@@ -8,9 +8,8 @@ use ruvector_graph::node::NodeBuilder;
 use ruvector_graph::edge::EdgeBuilder;
 use ruvector_graph::types::{PropertyValue, Properties};
 use ruvector_core::embeddings::{EmbeddingProvider, HashEmbedding};
-use ruvector_core::types::{DbOptions, DistanceMetric, SearchQuery, VectorEntry};
+use ruvector_core::types::{SearchQuery, VectorEntry};
 use ruvector_core::vector_db::VectorDB;
-use std::collections::HashMap;
 
 // ─── KnowQL AST ─────────────────────────────────────────────
 

@@ -102,7 +102,7 @@ impl CapabilityExecutor for TensorCpExecutor {
 
         let mut max_err = 0.0_f64;
         let mut mismatches = 0usize;
-        for (i, (&got, &exp)) in actual.iter().zip(expected.iter()).enumerate() {
+        for (_i, (&got, &exp)) in actual.iter().zip(expected.iter()).enumerate() {
             let err = (got - exp).abs();
             if err > 1e-9 {
                 mismatches += 1;

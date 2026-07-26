@@ -7,7 +7,6 @@ use std::path::Path;
 
 use crate::application::logs::LogsLayout;
 use crate::domain::summary::SummaryRecord;
-use crate::domain::verdict::Verdict;
 
 /// Trait — kept so future sinks (HTML, PDF) can plug in without changing
 /// callers.

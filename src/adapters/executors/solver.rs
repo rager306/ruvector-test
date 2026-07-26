@@ -90,7 +90,7 @@ impl CapabilityExecutor for SolverNeumannExecutor {
                         "iterations": iters,
                         "residual_norm": residual,
                         "max_deviation_from_one": max_dev,
-                        "solution": x.iter().map(|v| (*v as f64)).collect::<Vec<_>>(),
+                        "solution": x.iter().map(|v| *v as f64).collect::<Vec<_>>(),
                     })),
                 )
             }

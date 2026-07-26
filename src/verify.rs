@@ -13,7 +13,6 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use ruvector_test::adapters::env_probe_adapter::EnvProbeAdapter;
 use ruvector_test::adapters::executors::all_executors;
 use ruvector_test::adapters::executors::composite_llm;
 use ruvector_test::adapters::gitnexus_inventory::GitNexusInventoryAdapter;

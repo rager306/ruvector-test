@@ -5,7 +5,7 @@
 //! asserts the cluster assignment recovers the two K4 components (modulo
 //! cluster-id permutation).
 
-use ruvector_math::spectral::{ClusteringConfig, SpectralClustering, ScaledLaplacian};
+use ruvector_math::spectral::{SpectralClustering, ScaledLaplacian};
 
 use crate::domain::result::RunResult;
 use crate::domain::verdict::Verdict;

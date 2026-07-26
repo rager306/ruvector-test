@@ -109,7 +109,7 @@ impl CapabilityExecutor for CLlmRagCompositeExecutor {
                 vector: embedder.embed(text).unwrap_or_default(),
             })
             .collect();
-        let bm25 = Bm25Index::build(&docs);
+        let _bm25 = Bm25Index::build(&docs);
         let rrf = RrfHybridIndex::build(&docs);
 
         let q_tokens: Vec<String> = tokenize(BASELINE_QUESTION);

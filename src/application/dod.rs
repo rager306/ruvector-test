@@ -10,7 +10,6 @@ use serde::{Deserialize, Serialize};
 use crate::adapters::report_sink::read_summary_json;
 use crate::adapters::suite_sink::count_jsonl_lines;
 use crate::domain::summary::VerdictCounts;
-use crate::domain::verdict::Verdict;
 use crate::domain::RunResult;
 
 /// Outcome of a single DoD check.

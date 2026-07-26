@@ -5,7 +5,6 @@
 //! the env probe adapter end-to-end against a real (or temp) vendor path.
 
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 
@@ -200,6 +199,6 @@ mod tests {
     #[test]
     fn preflight_run_id_is_set_when_supplied() {
         // Sanity check that run_id override flows through to the payload.
-        let _ = SystemTime::now();
+        let _ = std::time::SystemTime::now();
     }
 }
