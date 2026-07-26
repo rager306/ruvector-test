@@ -1,0 +1,244 @@
+{
+  "run_id": "20260726T0430Z",
+  "probed_at": "20260726T0430Z",
+  "ruvector_git_sha": "6a6c39e662a4",
+  "total_checks": 17,
+  "counts": {
+    "works": 17,
+    "broken": 0,
+    "stub": 0,
+    "bugs": 0,
+    "skip_env": 0,
+    "partial": 0
+  },
+  "results": [
+    {
+      "check_id": "U-RVF-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "dim=1024, profile=RvText, file exists=true",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-RVF-01.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-RVF-04",
+      "verdict": "works",
+      "evidence": {
+        "summary": "reopen query returned 3 results, top id=1",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-RVF-04.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-HYB-10",
+      "verdict": "works",
+      "evidence": {
+        "summary": "BM25=2, dense=3, hybrid=3 results",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-HYB-10.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-GNN-11-12",
+      "verdict": "works",
+      "evidence": {
+        "summary": "4/4 reranker variants executed; NoisyScore: top id=2, n=3; GnnDiffusion: top id=2, n=3; GnnMincut: top id=2, n=3; ExactL2: top id=0, n=3",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-GNN-11-12.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-CYPHER-13",
+      "verdict": "works",
+      "evidence": {
+        "summary": "3/3 queries parsed + analyzed",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-CYPHER-13.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-RAG-14",
+      "verdict": "works",
+      "evidence": {
+        "summary": "2-hop from art:1 reached: [\"art:3\"]",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-RAG-14.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-DUAL-15",
+      "verdict": "works",
+      "evidence": {
+        "summary": "RVF ingest ok=true, redb GraphDB::with_storage ok=true",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-DUAL-15.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-DUAL-16",
+      "verdict": "works",
+      "evidence": {
+        "summary": "RVF vector id=42 found=true, redb node persist:1 found=true",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-DUAL-16.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-EMB-PATH",
+      "verdict": "works",
+      "evidence": {
+        "summary": "HashEmbedding 1024d ok=true, VectorDB+HNSW insert ok=true (NOTE: HashEmbedding is placeholder, not bge-m3)",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0430Z/checks/U-EMB-PATH.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-SOLVER-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "neumann solver converged in 18 iters, residual=6.74e-7, max|x-1|=1.19e-7",
+        "details": {
+          "iterations": 18,
+          "max_deviation_from_one": 1.1920928955078125e-7,
+          "n": 4,
+          "residual_norm": 6.743495761743046e-7,
+          "solution": [
+            0.9999998807907104,
+            1.0,
+            1.0,
+            0.9999998807907104
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "U-MATH-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "geodesic distance north<->equator = 1.570796 rad (expected pi/2 = 1.570796); |err| = 0.00e0",
+        "details": {
+          "absolute_error": 0.0,
+          "ambient_dim": 3,
+          "computed_distance": 1.5707963267948966,
+          "expected_distance": 1.5707963267948966
+        }
+      }
+    },
+    {
+      "check_id": "C-RAG-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "embedded+inserted 4 docs; query 'принципы закупок' returned 4 results; top id=d4",
+        "details": {
+          "doc_count": 4,
+          "note": "HashEmbedding placeholder; top-id match not asserted",
+          "rerank_applied": false,
+          "results_count": 4,
+          "top_id": "d4"
+        }
+      }
+    },
+    {
+      "check_id": "C-DUAL-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "RVF vector id=1 found=true; redb node id=shared-1 found=true; cross-store join ok=true",
+        "details": {
+          "join_ok": true,
+          "node_id": "shared-1",
+          "redb_found": true,
+          "rvf_found": true,
+          "vector_id": 1
+        }
+      }
+    },
+    {
+      "check_id": "C-GRAPH-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "parse_ok=true, semantic_ok=true, reached=[\"art:3\"], expected art:3 in reached",
+        "details": {
+          "expected": "art:3",
+          "parse_ok": true,
+          "query": "MATCH (a:Article)-[:REFERS_TO]->(b:Article)-[:REFERS_TO]->(c:Article) WHERE a.id = 'art:1' RETURN c",
+          "reached": [
+            "art:3"
+          ],
+          "reached_expected": true,
+          "semantic_ok": true,
+          "start": "art:1"
+        }
+      }
+    },
+    {
+      "check_id": "C-LLM-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "D005 model agnes-ai-free/agnes-2.5-flash responded with 533 chars",
+        "details": {
+          "d005_models": [
+            "agnes-ai-free/agnes-2.5-flash",
+            "minimax/MiniMax-M3"
+          ],
+          "model": "agnes-ai-free/agnes-2.5-flash",
+          "prompt": "ping",
+          "prompt_len": 4,
+          "response_len": 533,
+          "response_preview": "The user wrote \"ping\". This is a standard network test or a conversational prompt.\nI need to respond concisely according",
+          "tried": [
+            "agnes-ai-free/agnes-2.5-flash"
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "C-SOLVER-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "composite solver+graph: n=4, 38 iters, residual=9.54e-7, max|x-1|=5.96e-8",
+        "details": {
+          "iterations": 38,
+          "max_deviation_from_one": 5.960464477539063e-8,
+          "n": 4,
+          "residual_norm": 9.5367431640625e-7,
+          "solution": [
+            0.9999999403953552,
+            0.9999999403953552,
+            0.9999999403953552,
+            0.9999999403953552
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "C-MATH-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "composite math+solver: 4 spherical vectors, 28 iters, residual=9.54e-7, max|x-1|=1.79e-7",
+        "details": {
+          "iterations": 28,
+          "matrix_dim": 4,
+          "max_deviation_from_one": 1.7881393432617188e-7,
+          "residual_norm": 9.5367431640625e-7,
+          "solution": [
+            0.9999998211860657,
+            0.9999998807907104,
+            0.9999998211860657,
+            1.0000001192092896
+          ],
+          "vector_count": 4
+        }
+      }
+    }
+  ]
+}
