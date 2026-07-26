@@ -1,0 +1,38 @@
+# RuVector capability verification — summary
+
+| field | value |
+|-------|-------|
+| run_id | 20260726T0357Z |
+| probed_at | 20260726T0357Z |
+| ruvector_git_sha | `6a6c39e662a4` |
+| total_checks | 14 |
+
+## Verdict counts
+
+| verdict | count |
+|---------|-------|
+| works | 14 |
+| broken | 0 |
+| stub | 0 |
+| bugs | 0 |
+| skip_env | 0 |
+| partial | 0 |
+
+## Per-check results
+
+| check_id | verdict | summary |
+|----------|---------|---------|
+| U-RVF-01 | works | dim=1024, profile=RvText, file exists=true |
+| U-RVF-04 | works | reopen query returned 3 results, top id=1 |
+| U-HYB-10 | works | BM25=2, dense=3, hybrid=3 results |
+| U-GNN-11-12 | works | 4/4 reranker variants executed; NoisyScore: top id=2, n=3; GnnDiffusion: top id=2, n=3; GnnMincut: top id=2, n=3; ExactL2: top id=0, n=3 |
+| U-CYPHER-13 | works | 3/3 queries parsed + analyzed |
+| U-RAG-14 | works | 2-hop from art:1 reached: ["art:3"] |
+| U-DUAL-15 | works | RVF ingest ok=true, redb GraphDB::with_storage ok=true |
+| U-DUAL-16 | works | RVF vector id=42 found=true, redb node persist:1 found=true |
+| U-EMB-PATH | works | HashEmbedding 1024d ok=true, VectorDB+HNSW insert ok=true (NOTE: HashEmbedding is placeholder, not bge-m3) |
+| U-SOLVER-01 | works | neumann solver converged in 18 iters, residual=6.74e-7, max\|x-1\|=1.19e-7 |
+| C-RAG-01 | works | embedded+inserted 4 docs; query 'принципы закупок' returned 4 results; top id=d4 |
+| C-DUAL-01 | works | RVF vector id=1 found=true; redb node id=shared-1 found=true; cross-store join ok=true |
+| C-GRAPH-01 | works | parse_ok=true, semantic_ok=true, reached=["art:3"], expected art:3 in reached |
+| C-LLM-01 | works | D005 model agnes-ai-free/agnes-2.5-flash responded with 6 chars |
