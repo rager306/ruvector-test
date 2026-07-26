@@ -115,7 +115,7 @@ mod tests {
             .load_claims()
             .expect("sample registry must validate against schema");
 
-        assert_eq!(claims.len(), 17, "exactly 17 claims expected (11 unit + 6 composite)");
+        assert_eq!(claims.len(), 19, "exactly 19 claims expected (12 unit + 7 composite)");
 
         let expected_unit_ids = [
             "U-RVF-01",
@@ -129,6 +129,8 @@ mod tests {
             "U-EMB-PATH",
             "U-SOLVER-01",
             "U-MATH-01",
+            "U-MATH-02",
+            "U-MATH-03",
         ];
         let expected_composite_ids = ["C-RAG-01", "C-DUAL-01", "C-GRAPH-01", "C-LLM-01", "C-SOLVER-01", "C-MATH-01"];
         let actual_ids: Vec<&str> = claims.iter().map(|c| c.id.as_str()).collect();
@@ -149,7 +151,7 @@ mod tests {
 
         // All unit claims are unit kind for M001.
         let unit_claims: Vec<_> = claims.iter().filter(|c| c.kind == CheckKind::Unit).collect();
-        assert_eq!(unit_claims.len(), 11, "expected 11 unit claims");
+        assert_eq!(unit_claims.len(), 13, "expected 13 unit claims");
         let composite_claims: Vec<_> = claims
             .iter()
             .filter(|c| c.kind == CheckKind::Composite)

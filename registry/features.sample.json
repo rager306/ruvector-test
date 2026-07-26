@@ -124,6 +124,26 @@
       }
     },
     {
+      "id": "U-MATH-02",
+      "kind": "unit",
+      "title": "Spectral clustering smoke (two cliques, k=2)",
+      "description": "Build an 8-vertex graph with two K4 cliques joined by a single weak edge, run ruvector-math spectral::SpectralClustering with k=2, and assert the cluster-size distribution is [4,4] (the two cliques recovered, modulo cluster-id permutation). Proves the spectral clustering surface works on a graph with known community structure (R015 wave 3).",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      }
+    },
+    {
+      "id": "U-MATH-03",
+      "kind": "unit",
+      "title": "Tropical max-plus matrix product smoke (3x3)",
+      "description": "Build two 3x3 tropical matrices, multiply via ruvector-math tropical::TropicalMatrix::mul (max-plus algebra: (A ⊗ B)[i][j] = max_k (A[i][k] + B[k][j])), and assert the product matches the hand-computed values exactly. Proves the tropical algebra surface compiles and returns correct answers (R015 wave 3).",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      }
+    },
+    {
       "id": "C-RAG-01",
       "kind": "composite",
       "title": "RAG end-to-end (embed → store → query → rerank)",

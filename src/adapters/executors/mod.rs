@@ -18,7 +18,9 @@ pub mod embedder;
 pub mod gnn;
 pub mod graph;
 pub mod hybrid;
+pub mod math_spectral;
 pub mod math_spherical;
+pub mod math_tropical;
 pub mod rvf;
 pub mod solver;
 
@@ -39,6 +41,8 @@ pub fn all_legacy_executors() -> Vec<Box<dyn crate::ports::CapabilityExecutor>> 
         Box::new(embedder::EmbedderPathExecutor::new()),
         Box::new(solver::SolverNeumannExecutor::new()),
         Box::new(math_spherical::SphericalDistanceExecutor::new()),
+        Box::new(math_spectral::SpectralClusteringExecutor::new()),
+        Box::new(math_tropical::TropicalMatrixExecutor::new()),
     ]
 }
 
