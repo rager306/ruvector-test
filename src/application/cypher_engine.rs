@@ -22,7 +22,6 @@ use ruvector_graph::cypher::ast::{
     BinaryOperator, Direction, Expression, MatchClause, NodePattern, Pattern, Query,
     RelationshipPattern, ReturnClause, Statement, WhereClause,
 };
-use ruvector_graph::edge::Edge;
 use ruvector_graph::graph::GraphDB;
 use ruvector_graph::node::Node;
 use ruvector_graph::types::PropertyValue;

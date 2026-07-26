@@ -14,9 +14,9 @@
 
 use ruvector_core::embeddings::HashEmbedding;
 use ruvector_core::EmbeddingProvider;
-use ruvector_hybrid::{Bm25Index, Document, HybridSearch, RrfHybridIndex, SparseSearch};
+use ruvector_hybrid::{Bm25Index, Document, HybridSearch, RrfHybridIndex};
 #[allow(unused_imports)]
-use ruvector_hybrid::SparseSearch as _;
+use ruvector_hybrid::SparseSearch;
 
 use crate::adapters::executors::composite::CompositeExecutor;
 use crate::adapters::executors::composite_llm::{

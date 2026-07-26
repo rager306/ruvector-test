@@ -32,6 +32,7 @@ enum KnowQL {
 // ─── KnowQL Result ──────────────────────────────────────────
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 struct LegalResult {
     node_id: String,
     article: String,

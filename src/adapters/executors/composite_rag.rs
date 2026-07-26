@@ -76,7 +76,7 @@ impl CapabilityExecutor for CRagCompositeExecutor {
 
     fn execute(&self, _spec: &CheckSpec) -> RunResult {
         let embedder = HashEmbedding::new(1024);
-        let mut db = match VectorDB::with_dimensions(1024) {
+        let db = match VectorDB::with_dimensions(1024) {
             Ok(db) => db,
             Err(e) => {
                 return RunResult::new(
