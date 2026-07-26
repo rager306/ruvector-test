@@ -123,6 +123,17 @@
       "title": "Cypher multi-hop query (parse → semantic → traverse)",
       "description": "Composite scenario that parses a Cypher query, runs semantic analysis, executes the plan against a small graph, and asserts the 2-hop reachability set matches the expected nodes. Depends on the Cypher parse unit and the RAG multi-hop unit passing first.",
       "dependencies": ["U-CYPHER-13", "U-RAG-14"]
+    },
+    {
+      "id": "C-LLM-01",
+      "kind": "composite",
+      "title": "LLM smoke check (OpenAI-compatible chat completion)",
+      "description": "Composite scenario that issues a tiny chat completion request against the OpenAI-compatible LLM API and asserts a non-empty assistant reply. Short-circuits to SKIP(env) when the LLM API reports no models. Depends on the embedder path unit passing first.",
+      "env_requirements": {
+        "requires_llm": true,
+        "requires_simd": false
+      },
+      "dependencies": ["U-EMB-PATH"]
     }
   ]
 }

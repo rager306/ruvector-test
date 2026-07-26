@@ -17,7 +17,7 @@ use ruvector_test::adapters::env_probe_adapter::EnvProbeAdapter;
 use ruvector_test::adapters::executors::all_executors;
 use ruvector_test::adapters::executors::composite_llm;
 use ruvector_test::adapters::gitnexus_inventory::GitNexusInventoryAdapter;
-use ruvector_test::adapters::inventory_probe_adapter::{write_inventory_snapshot, LogsLayoutInventoryExt};
+use ruvector_test::adapters::inventory_probe_adapter::write_inventory_snapshot;
 use ruvector_test::adapters::registry_json::JsonFileRegistry;
 use ruvector_test::adapters::report_sink::{JsonReportSink, MdReportSink, ReportSink};
 use ruvector_test::adapters::suite_sink::JsonSuiteSink;
@@ -79,14 +79,10 @@ fn main() -> ExitCode {
         }
     };
 
-    // (3) Build orchestrator + executors.
-    let layout = LogsLayout::new_for_run(&run_id).with_root(&crate_root);
-    let mut orch = SuiteOrchestrator::new(&run_id, layout.clone());
-    for exec in all_executors() {
-        orch.register(exec);
-    }
-
-    // (4) Gate each spec; produce skip results for env-blocked checks.
+    // (3) Gate each spec; produce skip results for env-blocked checks.
+    //    Gate before registering executors so SkipEnv specs (e.g. C-LLM-01
+    //    when the LLM API is down) never reach the orchestrator — otherwise
+    //    the orchestrator records Broken("no matching CheckSpec") for them.
     let mut gated: Vec<RunResult> = Vec::new();
     let mut runnable_specs: Vec<CheckSpec> = Vec::new();
     for spec in &specs {
@@ -96,6 +92,19 @@ fn main() -> ExitCode {
                 println!("  ⏭  SKIP(env)  {}  —  {}", spec.id, result.evidence.summary);
                 gated.push(result);
             }
+        }
+    }
+
+    // (4) Build orchestrator + register only executors whose id is in the
+    //    runnable set (post-gate). This keeps the suite isolation path clean:
+    //    every registered executor has a matching CheckSpec.
+    let layout = LogsLayout::new_for_run(&run_id).with_root(&crate_root);
+    let mut orch = SuiteOrchestrator::new(&run_id, layout.clone());
+    let runnable_ids: std::collections::HashSet<&str> =
+        runnable_specs.iter().map(|s| s.id.as_str()).collect();
+    for exec in all_executors() {
+        if runnable_ids.contains(exec.id()) {
+            orch.register(exec);
         }
     }
 

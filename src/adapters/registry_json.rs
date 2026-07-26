@@ -115,7 +115,7 @@ mod tests {
             .load_claims()
             .expect("sample registry must validate against schema");
 
-        assert_eq!(claims.len(), 12, "exactly 12 claims expected (9 unit + 3 composite)");
+        assert_eq!(claims.len(), 13, "exactly 13 claims expected (9 unit + 4 composite)");
 
         let expected_unit_ids = [
             "U-RVF-01",
@@ -128,7 +128,7 @@ mod tests {
             "U-DUAL-16",
             "U-EMB-PATH",
         ];
-        let expected_composite_ids = ["C-RAG-01", "C-DUAL-01", "C-GRAPH-01"];
+        let expected_composite_ids = ["C-RAG-01", "C-DUAL-01", "C-GRAPH-01", "C-LLM-01"];
         let actual_ids: Vec<&str> = claims.iter().map(|c| c.id.as_str()).collect();
         for id in expected_unit_ids.iter() {
             assert!(
@@ -152,7 +152,7 @@ mod tests {
             .iter()
             .filter(|c| c.kind == CheckKind::Composite)
             .collect();
-        assert_eq!(composite_claims.len(), 3, "expected 3 composite claims");
+        assert_eq!(composite_claims.len(), 4, "expected 4 composite claims");
 
         // Every composite must have non-empty dependencies on unit ids.
         for composite in &composite_claims {

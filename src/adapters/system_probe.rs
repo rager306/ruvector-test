@@ -100,12 +100,13 @@ impl SystemProbe {
     /// it verifies the API is actually serving, not just listening.
     ///
     /// We deliberately avoid pulling in an HTTP client crate: the request is a
-    /// fixed tiny string and the response body is small. The 500ms timeout
-    /// covers both connect + read.
+    /// fixed tiny string. Connect has a 500ms cap (treat slow TCP as down);
+    /// read gets a separate 5s budget because real /v1/models responses can be
+    /// ~100KB (9Router returns 327 models = ~107KB).
     pub fn probe_llm_api(&self) -> Option<Vec<String>> {
         let addr: SocketAddr = self.llm_endpoint.parse().ok()?;
         let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(500)).ok()?;
-        let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+        let _ = stream.set_read_timeout(Some(Duration::from_millis(5000)));
         let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
 
         let request = b"GET /v1/models HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n";
@@ -114,13 +115,27 @@ impl SystemProbe {
             return None;
         }
 
-        let mut buf = Vec::with_capacity(8192);
+        // Read header+body; tolerate partial read by continuing until EOF or timeout.
+        let mut buf = Vec::with_capacity(131072);
         use std::io::Read;
-        let _ = stream.read_to_end(&mut buf);
-        let body = String::from_utf8_lossy(&buf);
+        let mut tmp = [0u8; 16384];
+        loop {
+            match stream.read(&mut tmp) {
+                Ok(0) => break,
+                Ok(n) => {
+                    buf.extend_from_slice(&tmp[..n]);
+                    // Bodies >256KB are unexpected for /v1/models; bail out.
+                    if buf.len() > 1_048_576 {
+                        break;
+                    }
+                }
+                Err(_) => break, // timeout or connection reset; best-effort
+            }
+        }
+        let raw = String::from_utf8_lossy(&buf);
 
         // Status line must start with HTTP/1. 200.
-        let status_ok = body
+        let status_ok = raw
             .lines()
             .next()
             .map(|line| line.contains(" 200 ") || line.contains(" 200\r") || line.ends_with(" 200"))
@@ -130,11 +145,11 @@ impl SystemProbe {
         }
 
         // Body is the part after the blank line separating headers from body.
-        let json_body = body
+        let json_body = raw
             .split("\r\n\r\n")
             .nth(1)
-            .or_else(|| body.split("\n\n").nth(1))
-            .unwrap_or(body.as_ref());
+            .or_else(|| raw.split("\n\n").nth(1))
+            .unwrap_or(raw.as_ref());
 
         extract_models_from_response(json_body)
     }
@@ -160,40 +175,19 @@ impl SystemProbe {
 /// from a /v1/models JSON body. Returns Some(ids) when at least one id was
 /// extracted; None otherwise.
 ///
-/// We intentionally avoid a heavyweight JSON parser here to keep the probe
-/// dependency-free. The parser is a tiny ad-hoc extractor that looks for
-/// `"id"` keys inside the `data` array.
+/// Uses serde_json to handle nested brackets, escaped quotes, and 100KB+
+/// bodies robustly. The previous ad-hoc `find('[')`/`rfind(']')` approach
+/// broke on bodies whose model objects contain `"[]"` inside capability
+/// fields (9Router does this), corrupting the slice and yielding zero ids.
 fn extract_models_from_response(body: &str) -> Option<Vec<String>> {
-    // Locate the top-level `data` array.
-    let data_idx = body.find("\"data\"")?;
-    let after_key = &body[data_idx..];
-    let start = after_key.find('[')?;
-    let end = after_key.rfind(']')?;
-    if end <= start {
-        return None;
-    }
-    let array_body = &after_key[start..=end];
-
-    // Extract every `"id"` value from the array.
-    let mut ids = Vec::new();
-    let mut rest = array_body;
-    while let Some(id_pos) = rest.find("\"id\"") {
-        rest = &rest[id_pos + 4..];
-        // Skip whitespace and the colon.
-        let after = rest.trim_start();
-        let after = after.strip_prefix(':').unwrap_or(after);
-        let after = after.trim_start();
-        // Must start with a quote to be a string id.
-        if let Some(s) = after.strip_prefix('"') {
-            if let Some(end_quote) = s.find('"') {
-                ids.push(s[..end_quote].to_string());
-                rest = &s[end_quote + 1..];
-                continue;
-            }
+    let value: serde_json::Value = serde_json::from_str(body).ok()?;
+    let arr = value.get("data")?.as_array()?;
+    let mut ids = Vec::with_capacity(arr.len());
+    for entry in arr {
+        if let Some(id) = entry.get("id").and_then(|v| v.as_str()) {
+            ids.push(id.to_string());
         }
-        break;
     }
-
     if ids.is_empty() {
         None
     } else {
