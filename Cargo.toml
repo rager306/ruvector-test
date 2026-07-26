@@ -5,7 +5,7 @@ edition = "2021"
 description = "Capability verification harness for ruVector embedded stack (RVF + redb + HNSW + Cypher + GNN + hybrid)"
 
 [dependencies]
-ruvector-core = { path = "/root/vendor-source/ruvector/crates/ruvector-core", default-features = false, features = ["storage", "hnsw", "simd", "parallel"] }
+ruvector-core = { path = "/root/vendor-source/ruvector/crates/ruvector-core", default-features = false, features = ["storage", "hnsw", "simd", "parallel", "lattice-embeddings"] }
 ruvector-graph = { path = "/root/vendor-source/ruvector/crates/ruvector-graph", default-features = false, features = ["full"] }
 ruvector-gnn-rerank = { path = "/root/vendor-source/ruvector/crates/ruvector-gnn-rerank" }
 ruvector-hybrid = { path = "/root/vendor-source/ruvector/crates/ruvector-hybrid" }
