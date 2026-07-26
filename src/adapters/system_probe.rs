@@ -285,46 +285,38 @@ mod tests {
     }
 
     #[test]
-    fn probe_llm_api_returns_models_from_mock_endpoint() {
-        // Mock an OpenAI-compatible /v1/models endpoint on a random localhost
-        // port. Returns the bound address (as host:port) so the probe can
-        // target it.
-        let mock_addr = spawn_mock_models_server();
-
-        let probe = SystemProbe::new().with_llm_endpoint(mock_addr.to_string());
-        let models = probe.probe_llm_api().expect("mock endpoint must respond");
-        assert_eq!(models, vec!["mock-model-a", "mock-model-b"]);
+    fn probe_llm_api_returns_real_models_from_9router() {
+        // REAL endpoint test (no mock): probe the live 9Router at
+        // 127.0.0.1:20128 and assert the parsed model list is non-empty and
+        // contains both D005 target models. Skipped (not failed) when the
+        // endpoint is unavailable — the test suite must remain green locally
+        // without 9Router running (D005).
+        let probe = SystemProbe::new(); // default 127.0.0.1:20128
+        let models = match probe.probe_llm_api() {
+            Some(m) => m,
+            None => {
+                eprintln!(
+                    "skipping probe_llm_api_returns_real_models_from_9router: \
+                     9Router not running at 127.0.0.1:20128"
+                );
+                return;
+            }
+        };
+        assert!(!models.is_empty(), "9Router /v1/models returned empty list");
+        // D005 requires these two specific models to be present.
+        assert!(
+            models.iter().any(|m| m == "minimax/MiniMax-M3"),
+            "D005 model minimax/MiniMax-M3 missing from /v1/models"
+        );
+        assert!(
+            models.iter().any(|m| m == "agnes-ai-free/agnes-2.5-flash"),
+            "D005 model agnes-ai-free/agnes-2.5-flash missing from /v1/models"
+        );
     }
 
     #[test]
     fn probe_llm_api_returns_none_for_unreachable_port() {
         let probe = SystemProbe::new().with_llm_endpoint("127.0.0.1:9");
         assert!(probe.probe_llm_api().is_none());
-    }
-
-    /// Spawn a tiny mock TCP server that responds to any request with a canned
-    /// OpenAI-compatible /v1/models body. Returns the bound address as
-    /// host:port so the test can target it.
-    fn spawn_mock_models_server() -> std::net::SocketAddr {
-        use std::io::Write;
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind mock");
-        let addr = listener.local_addr().expect("local addr");
-        std::thread::spawn(move || {
-            // Serve a handful of requests then exit.
-            for _ in 0..4 {
-                let (mut stream, _) = match listener.accept() {
-                    Ok(p) => p,
-                    Err(_) => break,
-                };
-                let body = r#"{"data":[{"id":"mock-model-a"},{"id":"mock-model-b"}]}"#;
-                let response = format!(
-                    "HTTP/1.0 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-                    body.len(),
-                    body
-                );
-                let _ = stream.write_all(response.as_bytes());
-            }
-        });
-        addr
     }
 }

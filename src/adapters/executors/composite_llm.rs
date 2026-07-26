@@ -29,6 +29,15 @@ struct LlmSnapshot {
     endpoint: Option<String>,
 }
 
+/// Rich context-seeking prompt. Asking for a substantive 3-paragraph answer
+/// encourages the model to actually exercise its generation surface rather
+/// than returning the minimal one-word reply. The composite accepts any
+/// non-empty reply; the prompt only sets the stage for richer evidence.
+const RICH_PROMPT: &str = "Describe in three short paragraphs: (1) what you are, \
+(2) which provider trained you, and (3) one capability you have that is \
+relevant to vector search or graph databases. Keep each paragraph under \
+three sentences.";
+
 /// Set the LLM snapshot for the current thread. Called by the verify bin after
 /// preflight, before the orchestrator runs.
 pub fn set_llm_snapshot(models: Vec<String>, endpoint: String) {
@@ -111,27 +120,30 @@ impl CapabilityExecutor for CLlmSmokeCompositeExecutor {
 
         let mut last_err: Option<String> = None;
         let mut tried: Vec<String> = Vec::new();
-        // max_tokens=128: agnes spends reasoning_tokens first and finishes
-        // with finish_reason=length before text content appears when max is
-        // too small. 128 leaves room for both reasoning and a short reply.
+        // max_tokens=100000 (D005 update, user request): give the model a
+        // large generation window so it can produce substantive context-rich
+        // replies. agnes-2.5-flash spends reasoning tokens first; the previous
+        // 128-token cap truncated the answer before any user-visible text.
+        // The composite accepts the reply as long as it is non-empty.
         for model in &candidates {
             tried.push(model.clone());
-            match post_chat_completion(&endpoint, model, "ping", 128) {
+            match post_chat_completion(&endpoint, model, RICH_PROMPT, 100_000) {
                 Ok(response_text) if !response_text.is_empty() => {
                     let response_len = response_text.chars().count();
                     return RunResult::new(
                         self.id.clone(),
                         Verdict::Works,
                         Evidence::new(format!(
-                            "D005 model {model} responded with {} chars",
-                            response_len
+                            "D005 model {model} responded with {} chars ({} tokens requested)",
+                            response_len, 100_000
                         ))
                         .with_details(serde_json::json!({
                             "model": model,
-                            "prompt": "ping",
-                            "prompt_len": 4usize,
+                            "prompt": RICH_PROMPT,
+                            "prompt_len": RICH_PROMPT.chars().count(),
+                            "max_tokens_requested": 100_000,
                             "response_len": response_len,
-                            "response_preview": response_text.chars().take(120).collect::<String>(),
+                            "response_preview": response_text.chars().take(400).collect::<String>(),
                             "tried": tried,
                             "d005_models": candidates,
                         })),
@@ -210,7 +222,7 @@ fn post_chat_completion(
         .map_err(|e| format!("endpoint parse failed: {e}"))?;
     let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(2000))
         .map_err(|e| format!("connect failed: {e}"))?;
-    let _ = stream.set_read_timeout(Some(Duration::from_millis(20000)));
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(600_000)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(2000)));
 
     // Build the JSON body via serde_json — handles escaping of quotes,
@@ -492,16 +504,17 @@ mod tests {
         // Serialise the same payload the executor sends and assert stream:false
         // is present. This guards against accidental removal of the flag that
         // makes 9Router's minimax return chunked SSE instead of a JSON body.
+        // max_tokens=100000 matches the production executor (D005 update).
         let body = serde_json::json!({
             "model": "minimax/MiniMax-M3",
             "messages": [{"role": "user", "content": "ping"}],
-            "max_tokens": 128,
+            "max_tokens": 100_000,
             "stream": false,
         })
         .to_string();
         let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(parsed["stream"], serde_json::Value::Bool(false));
-        assert_eq!(parsed["max_tokens"], serde_json::Value::from(128));
+        assert_eq!(parsed["max_tokens"], serde_json::Value::from(100_000));
         assert_eq!(parsed["model"], serde_json::Value::String("minimax/MiniMax-M3".to_string()));
     }
 
