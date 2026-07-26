@@ -26,6 +26,11 @@ pub enum Verdict {
     SkipEnv,
     /// Partially complete — subset of expected behavior works, rest missing.
     Partial,
+    /// Real implementation ran but degraded ranking quality (e.g. GNN reranker
+    /// lowered NDCG below the pre-rerank baseline). Distinct from Bugs: the
+    /// API works and produces results, but the results are worse than not
+    /// running the component at all.
+    QualityRegression,
 }
 
 impl Verdict {
@@ -38,6 +43,7 @@ impl Verdict {
             Verdict::Bugs => "bugs",
             Verdict::SkipEnv => "skip(env)",
             Verdict::Partial => "partial",
+            Verdict::QualityRegression => "quality_regression",
         }
     }
 
@@ -49,6 +55,13 @@ impl Verdict {
     /// True when the verdict is an environment-driven skip, not a failure.
     pub fn is_env_skip(&self) -> bool {
         matches!(self, Verdict::SkipEnv)
+    }
+
+    /// True when the verdict indicates a quality regression (component ran but
+    /// made results worse). Used by the exit-code aggregator to flag
+    /// non-fatal-but-concerning outcomes.
+    pub fn is_quality_regression(&self) -> bool {
+        matches!(self, Verdict::QualityRegression)
     }
 }
 
@@ -88,6 +101,7 @@ mod tests {
             Verdict::Bugs,
             Verdict::SkipEnv,
             Verdict::Partial,
+            Verdict::QualityRegression,
         ] {
             let json = serde_json::to_string(&v).expect("serialize variant");
             let back: Verdict = serde_json::from_str(&json).expect("deserialize variant");
@@ -108,5 +122,7 @@ mod tests {
         assert!(!Verdict::Stub.is_pass());
         assert!(Verdict::SkipEnv.is_env_skip());
         assert!(!Verdict::Broken.is_env_skip());
+        assert!(Verdict::QualityRegression.is_quality_regression());
+        assert!(!Verdict::Works.is_quality_regression());
     }
 }

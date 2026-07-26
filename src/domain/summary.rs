@@ -17,6 +17,7 @@ pub struct VerdictCounts {
     pub bugs: u32,
     pub skip_env: u32,
     pub partial: u32,
+    pub quality_regression: u32,
 }
 
 impl VerdictCounts {
@@ -30,6 +31,7 @@ impl VerdictCounts {
                 Verdict::Bugs => counts.bugs += 1,
                 Verdict::SkipEnv => counts.skip_env += 1,
                 Verdict::Partial => counts.partial += 1,
+                Verdict::QualityRegression => counts.quality_regression += 1,
             }
         }
         counts
@@ -42,6 +44,7 @@ impl VerdictCounts {
             + self.bugs
             + self.skip_env
             + self.partial
+            + self.quality_regression
     }
 }
 
@@ -151,6 +154,7 @@ mod tests {
             bugs: 0,
             skip_env: 4,
             partial: 1,
+            quality_regression: 0,
         };
         assert_eq!(counts.total(), 11);
     }

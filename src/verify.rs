@@ -159,6 +159,7 @@ fn main() -> ExitCode {
     let mut bugs = 0usize;
     let mut skip_env = 0usize;
     let mut partial = 0usize;
+    let mut quality_regression = 0usize;
     for r in &results {
         println!(
             "  {}  {}  —  {}",
@@ -173,13 +174,14 @@ fn main() -> ExitCode {
             Verdict::Bugs => bugs += 1,
             Verdict::SkipEnv => skip_env += 1,
             Verdict::Partial => partial += 1,
+            Verdict::QualityRegression => quality_regression += 1,
         }
     }
 
     println!();
     println!(
-        "  SUMMARY: {} works, {} broken, {} stub, {} bugs, {} skip(env), {} partial (run_id={})",
-        works, broken, stub, bugs, skip_env, partial, run_id
+        "  SUMMARY: {} works, {} broken, {} stub, {} bugs, {} skip(env), {} partial, {} quality_regression (run_id={})",
+        works, broken, stub, bugs, skip_env, partial, quality_regression, run_id
     );
     println!("  Logs:    {}", layout.run_dir().display());
     println!("  Suite:   {}", layout.suite_jsonl_path().display());
@@ -213,6 +215,7 @@ fn verdict_glyph(v: Verdict) -> &'static str {
         Verdict::Bugs => "🐞 BUGS ",
         Verdict::SkipEnv => "⏭  SKIP ",
         Verdict::Partial => "◐  PARTIAL",
+        Verdict::QualityRegression => "📉 REGRESS",
     }
 }
 
