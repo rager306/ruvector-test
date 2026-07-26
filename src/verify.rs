@@ -19,6 +19,7 @@ use ruvector_test::adapters::gitnexus_inventory::GitNexusInventoryAdapter;
 use ruvector_test::adapters::inventory_probe_adapter::write_inventory_snapshot;
 use ruvector_test::adapters::registry_json::JsonFileRegistry;
 use ruvector_test::adapters::report_sink::{JsonReportSink, MdReportSink, ReportSink};
+use ruvector_test::adapters::sqlite_history;
 use ruvector_test::adapters::suite_sink::JsonSuiteSink;
 use ruvector_test::adapters::suite_sink::SuiteSink;
 use ruvector_test::application::env_gate::{decide, GateDecision};
@@ -136,6 +137,21 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
 
+    // (6c) Append run + results to SQLite history (R016). Best-effort: a
+    // history write failure is logged but does not fail the run — the JSONL
+    // and summary files are the primary evidence, SQLite is the queryable
+    // secondary index.
+    match sqlite_history::open(sqlite_history::DEFAULT_DB_PATH) {
+        Ok(conn) => {
+            if let Err(e) = sqlite_history::write_run(&conn, &summary, &snapshot) {
+                eprintln!("sqlite history write failed: {e}");
+            }
+        }
+        Err(e) => {
+            eprintln!("sqlite history open failed: {e}");
+        }
+    }
+
     // (7) Human-readable summary.
     let mut works = 0usize;
     let mut broken = 0usize;
@@ -203,6 +219,7 @@ fn verdict_glyph(v: Verdict) -> &'static str {
 /// Adapter that rebuilds an EnvSnapshot-equivalent value from the preflight
 /// payload for the env gate. The gate only reads simd/llm fields; the sha is
 /// already on disk in env.json.
+#[allow(non_snake_case)]
 fn EnvSnapshot_from_payload(
     payload: &ruvector_test::application::preflight::EnvProbePayload,
 ) -> ruvector_test::ports::env_probe::EnvSnapshot {
