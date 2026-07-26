@@ -1,0 +1,525 @@
+{
+  "run_id": "20260726T0554Z",
+  "probed_at": "20260726T0554Z",
+  "ruvector_git_sha": "6a6c39e662a4",
+  "total_checks": 22,
+  "counts": {
+    "works": 22,
+    "broken": 0,
+    "stub": 0,
+    "bugs": 0,
+    "skip_env": 0,
+    "partial": 0
+  },
+  "results": [
+    {
+      "check_id": "U-RVF-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "similarity search: top_id=1 (must be 1), second_id=2 (must be 2), n=3",
+        "details": {
+          "dim": 4,
+          "ingested": 3,
+          "results": [
+            {
+              "distance": 0.0,
+              "id": 1
+            },
+            {
+              "distance": 0.006116271018981934,
+              "id": 2
+            },
+            {
+              "distance": 1.0,
+              "id": 3
+            }
+          ],
+          "second_correct": true,
+          "second_id": 2,
+          "top_correct": true,
+          "top_id": 1
+        }
+      }
+    },
+    {
+      "check_id": "U-RVF-04",
+      "verdict": "works",
+      "evidence": {
+        "summary": "persistence ranking after reopen: ids=[1, 2, 3] (must be [1,2,3])",
+        "details": {
+          "ids": [
+            1,
+            2,
+            3
+          ],
+          "ranking_correct": true,
+          "top_correct": true
+        }
+      }
+    },
+    {
+      "check_id": "U-HYB-10",
+      "verdict": "works",
+      "evidence": {
+        "summary": "BM25 top=Some(0) (must be 0), hybrid top=Some(0) (must be 0); BM25=2, dense=3, hybrid=3 results",
+        "details": {
+          "bm25_correct": true,
+          "bm25_ids": [
+            0,
+            1
+          ],
+          "bm25_top": 0,
+          "hybrid_correct": true,
+          "hybrid_ids": [
+            0,
+            1,
+            2
+          ],
+          "hybrid_top": 0,
+          "query": "принципы закупок"
+        }
+      }
+    },
+    {
+      "check_id": "U-GNN-11-12",
+      "verdict": "works",
+      "evidence": {
+        "summary": "rerankers n=50: 4/4 ran, 4/4 changed order, ExactL2_top_correct=true, NoisyScore_top_is_worst=true; NoisyScore: top=49, changed=true, top_is_nearest=false, order_head=[49, 48, 47, 46, 45]; GnnDiffusion: top=49, changed=true, top_is_nearest=false, order_head=[49, 48, 47, 46, 45]; GnnMincut: top=49, changed=true, top_is_nearest=false, order_head=[49, 48, 47, 46, 45]; ExactL2: top=0, changed=true, top_is_nearest=true, order_head=[0, 1, 2, 3, 4]",
+        "details": {
+          "changed_count": 4,
+          "dim": 32,
+          "exact_l2_top_correct": true,
+          "input_order_head": [
+            1,
+            0,
+            3,
+            2,
+            5
+          ],
+          "n_candidates": 50,
+          "noisy_expected_top": 49,
+          "noisy_top_is_worst": true,
+          "ran_count": 4,
+          "top_k": 10,
+          "true_nearest": 0,
+          "variants": [
+            {
+              "changed": true,
+              "name": "NoisyScore",
+              "order_head": [
+                49,
+                48,
+                47,
+                46,
+                45
+              ],
+              "top": 49,
+              "top_is_true_nearest": false
+            },
+            {
+              "changed": true,
+              "name": "GnnDiffusion",
+              "order_head": [
+                49,
+                48,
+                47,
+                46,
+                45
+              ],
+              "top": 49,
+              "top_is_true_nearest": false
+            },
+            {
+              "changed": true,
+              "name": "GnnMincut",
+              "order_head": [
+                49,
+                48,
+                47,
+                46,
+                45
+              ],
+              "top": 49,
+              "top_is_true_nearest": false
+            },
+            {
+              "changed": true,
+              "name": "ExactL2",
+              "order_head": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "top": 0,
+              "top_is_true_nearest": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "U-CYPHER-13",
+      "verdict": "works",
+      "evidence": {
+        "summary": "cypher: 3/3 parsed, 3/3 semantic, 3/3 structure; q0: parse=ok, semantic=true, structure=true, missing=[]; q1: parse=ok, semantic=true, structure=true, missing=[]; q2: parse=ok, semantic=true, structure=true, missing=[]",
+        "details": {
+          "details": [
+            "q0: parse=ok, semantic=true, structure=true, missing=[]",
+            "q1: parse=ok, semantic=true, structure=true, missing=[]",
+            "q2: parse=ok, semantic=true, structure=true, missing=[]"
+          ],
+          "parse_ok": 3,
+          "semantic_ok": 3,
+          "structure_ok": 3,
+          "total": 3
+        }
+      }
+    },
+    {
+      "check_id": "U-RAG-14",
+      "verdict": "works",
+      "evidence": {
+        "summary": "2-hop from art:1 reached: [\"art:3\"]",
+        "details": {
+          "check_log": "/root/ruvector-test/.gsd-worktrees/M001-nk8jte/logs/20260726T0554Z/checks/U-RAG-14.log"
+        }
+      }
+    },
+    {
+      "check_id": "U-DUAL-15",
+      "verdict": "works",
+      "evidence": {
+        "summary": "dual create+join: RVF write+query ok=true, redb write+readback ok=true, join_key=42",
+        "details": {
+          "join_key": 42,
+          "redb_ok": true,
+          "rvf_ok": true
+        }
+      }
+    },
+    {
+      "check_id": "U-DUAL-16",
+      "verdict": "works",
+      "evidence": {
+        "summary": "dual persistence: RVF id=42 found=true, redb node=shared:42 found=true, join_ok=true",
+        "details": {
+          "join_ok": true,
+          "node_id": "shared:42",
+          "redb_found": true,
+          "rvf_found": true,
+          "vector_id": 42
+        }
+      }
+    },
+    {
+      "check_id": "U-EMB-PATH",
+      "verdict": "works",
+      "evidence": {
+        "summary": "embedder properties: deterministic=true, sensitive=true, search_top_is_self=true (NOTE: HashEmbedding is placeholder, not bge-m3)",
+        "details": {
+          "deterministic": true,
+          "dim": 1024,
+          "search_ok": true,
+          "sensitive": true
+        }
+      }
+    },
+    {
+      "check_id": "U-SOLVER-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "neumann solver converged in 18 iters, residual=6.74e-7, max|x-1|=1.19e-7",
+        "details": {
+          "iterations": 18,
+          "max_deviation_from_one": 1.1920928955078125e-7,
+          "n": 4,
+          "residual_norm": 6.743495761743046e-7,
+          "solution": [
+            0.9999998807907104,
+            1.0,
+            1.0,
+            0.9999998807907104
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "U-MATH-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "geodesic distance north<->equator = 1.570796 rad (expected pi/2 = 1.570796); |err| = 0.00e0",
+        "details": {
+          "absolute_error": 0.0,
+          "ambient_dim": 3,
+          "computed_distance": 1.5707963267948966,
+          "expected_distance": 1.5707963267948966
+        }
+      }
+    },
+    {
+      "check_id": "U-MATH-02",
+      "verdict": "works",
+      "evidence": {
+        "summary": "spectral k=2 on two-clique graph: assignments=[1, 1, 1, 0, 1, 0, 0, 0], sizes=[4, 4], sizes_match_4_4=true",
+        "details": {
+          "assignments": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "cluster_sizes": [
+            4,
+            4
+          ],
+          "k": 2,
+          "n": 8,
+          "sizes_match": true
+        }
+      }
+    },
+    {
+      "check_id": "U-MATH-03",
+      "verdict": "works",
+      "evidence": {
+        "summary": "tropical 3x3 product computed; mismatches=0, max_err=0.00e0",
+        "details": {
+          "actual": [
+            [
+              9.0,
+              10.0,
+              11.0
+            ],
+            [
+              12.0,
+              13.0,
+              14.0
+            ],
+            [
+              15.0,
+              16.0,
+              17.0
+            ]
+          ],
+          "cols": 3,
+          "expected": [
+            [
+              9.0,
+              10.0,
+              11.0
+            ],
+            [
+              12.0,
+              13.0,
+              14.0
+            ],
+            [
+              15.0,
+              16.0,
+              17.0
+            ]
+          ],
+          "max_error": 0.0,
+          "mismatches": 0,
+          "rows": 3
+        }
+      }
+    },
+    {
+      "check_id": "U-MATH-04",
+      "verdict": "works",
+      "evidence": {
+        "summary": "tensor network contraction A(2x3)·B(3x2): mismatches=0, max_err=0.00e0; result=[58.0, 64.0, 139.0, 154.0], expected=[58.0, 64.0, 139.0, 154.0]",
+        "details": {
+          "a_shape": [
+            2,
+            3
+          ],
+          "b_shape": [
+            3,
+            2
+          ],
+          "expected": [
+            58.0,
+            64.0,
+            139.0,
+            154.0
+          ],
+          "max_error": 0.0,
+          "mismatches": 0,
+          "result": [
+            58.0,
+            64.0,
+            139.0,
+            154.0
+          ],
+          "result_shape": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "U-MATH-05",
+      "verdict": "works",
+      "evidence": {
+        "summary": "Sinkhorn OT metric properties: identity=true (d_self=0.0084), positive=true (d_ab=1.0084), symmetry=true (|d_ab-d_ba|=0.0000), monotonic=true (d_ac=4.0084 > d_ab=1.0084)",
+        "details": {
+          "d_ab": 1.0083885913507076,
+          "d_ac": 4.008388591000563,
+          "d_ba": 1.0083885915979889,
+          "d_self": 0.008388591599988431,
+          "identity_ok": true,
+          "monotonic_ok": true,
+          "positive_ok": true,
+          "symmetry_err": 2.4728130654239067e-10,
+          "symmetry_ok": true
+        }
+      }
+    },
+    {
+      "check_id": "C-RAG-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "RAG e2e: embedded+inserted 4 docs; query returned 4; top_id=d1 (must be d1)",
+        "details": {
+          "all_present": true,
+          "doc_count": 4,
+          "result_ids": [
+            "d1",
+            "d1",
+            "d3",
+            "d3"
+          ],
+          "results_count": 4,
+          "top_correct": true,
+          "top_id": "d1"
+        }
+      }
+    },
+    {
+      "check_id": "C-DUAL-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "RVF vector id=1 found=true; redb node id=shared-1 found=true; cross-store join ok=true",
+        "details": {
+          "join_ok": true,
+          "node_id": "shared-1",
+          "redb_found": true,
+          "rvf_found": true,
+          "vector_id": 1
+        }
+      }
+    },
+    {
+      "check_id": "C-GRAPH-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "parse_ok=true, semantic_ok=true, reached=[\"art:3\"], expected art:3 in reached",
+        "details": {
+          "expected": "art:3",
+          "parse_ok": true,
+          "query": "MATCH (a:Article)-[:REFERS_TO]->(b:Article)-[:REFERS_TO]->(c:Article) WHERE a.id = 'art:1' RETURN c",
+          "reached": [
+            "art:3"
+          ],
+          "reached_expected": true,
+          "semantic_ok": true,
+          "start": "art:1"
+        }
+      }
+    },
+    {
+      "check_id": "C-LLM-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "D005 model minimax/MiniMax-M3 responded with 1769 chars (100000 tokens requested)",
+        "details": {
+          "d005_models": [
+            "agnes-ai-free/agnes-2.5-flash",
+            "minimax/MiniMax-M3"
+          ],
+          "max_tokens_requested": 100000,
+          "model": "minimax/MiniMax-M3",
+          "prompt": "Describe in three short paragraphs: (1) what you are, (2) which provider trained you, and (3) one capability you have that is relevant to vector search or graph databases. Keep each paragraph under three sentences.",
+          "prompt_len": 214,
+          "response_len": 1769,
+          "response_preview": "<think>The user wants three short paragraphs, each under three sentences. Let me address each:\n1. What I am\n2. Which provider trained me\n3. A capability relevant to vector search or graph databases\n\nI should keep it concise and follow the constraints.</think>\n\nI am MiniMax-M3, an AI assistant developed to be helpful, harmless, and honest in a wide range of conversational and analytical tasks. I ca",
+          "tried": [
+            "agnes-ai-free/agnes-2.5-flash",
+            "minimax/MiniMax-M3"
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "C-LLM-RAG-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "closed-loop RAG: retrieved_doc=0 correct=true; baseline_has_fact=false (must be false); rag_has_fact=true (must be true)",
+        "details": {
+          "baseline_answer": "<think>The user is asking about the \"ruVector verification harness version\". This is a very specific technical question about a software tool or framework. I don't have specific information about \"ruVector\" or its verification harness version in my training data. \n\nWithout being able to search for current information, I cannot provide a specific version number. The safest and most honest answer is to say I don't know.</think>\n\nUnknown.",
+          "baseline_has_fact": false,
+          "baseline_prompt": "Answer the question in one short sentence. If you do not know, say 'unknown'.\n\nQuestion: What is the ruVector verification harness version?",
+          "candidates_tried": [
+            "agnes-ai-free/agnes-2.5-flash",
+            "minimax/MiniMax-M3"
+          ],
+          "kb_size": 3,
+          "rag_answer": "<think>The user is asking about the version of the ruVector verification harness. The context explicitly states: \"The ruVector verification harness version string is 7.2.1-manticore.\"\n\nSo the answer is 7.2.1-manticore.</think>\n\nThe ruVector verification harness version is 7.2.1-manticore.",
+          "rag_has_fact": true,
+          "rag_prompt": "Use ONLY the context below to answer the question in one short sentence.\n\nContext:\nThe ruVector verification harness version string is 7.2.1-manticore.\n\nQuestion: What is the ruVector verification harness version?",
+          "retrieved_correct_doc": true,
+          "top_doc_id": 0,
+          "unique_fact": "7.2.1-manticore"
+        }
+      }
+    },
+    {
+      "check_id": "C-SOLVER-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "composite solver+graph: n=4, 38 iters, residual=9.54e-7, max|x-1|=5.96e-8",
+        "details": {
+          "iterations": 38,
+          "max_deviation_from_one": 5.960464477539063e-8,
+          "n": 4,
+          "residual_norm": 9.5367431640625e-7,
+          "solution": [
+            0.9999999403953552,
+            0.9999999403953552,
+            0.9999999403953552,
+            0.9999999403953552
+          ]
+        }
+      }
+    },
+    {
+      "check_id": "C-MATH-01",
+      "verdict": "works",
+      "evidence": {
+        "summary": "composite math+solver: 4 spherical vectors, 28 iters, residual=9.54e-7, max|x-1|=1.79e-7",
+        "details": {
+          "iterations": 28,
+          "matrix_dim": 4,
+          "max_deviation_from_one": 1.7881393432617188e-7,
+          "residual_norm": 9.5367431640625e-7,
+          "solution": [
+            0.9999998211860657,
+            0.9999998807907104,
+            0.9999998211860657,
+            1.0000001192092896
+          ],
+          "vector_count": 4
+        }
+      }
+    }
+  ]
+}

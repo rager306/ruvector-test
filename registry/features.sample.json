@@ -144,6 +144,26 @@
       }
     },
     {
+      "id": "U-MATH-04",
+      "kind": "unit",
+      "title": "Tensor network contraction smoke (A·B matrix product)",
+      "description": "Build a 2-node tensor network (A: 2x3, B: 3x2) with a shared 'k' leg, contract via ruvector-math tensor_networks::TensorNetwork::contract, and assert the resulting 2x2 tensor matches the hand-computed A·B matrix product exactly. Proves the tensor network contraction surface is numerically correct (R015 wave 4).",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      }
+    },
+    {
+      "id": "U-MATH-05",
+      "kind": "unit",
+      "title": "Sinkhorn optimal transport metric properties (identity, positivity, symmetry, monotonicity)",
+      "description": "Build three point clouds in R^2 (A near origin, B shifted by 1, C shifted by 2), compute pairwise Sinkhorn OT distances via ruvector-math optimal_transport::SinkhornSolver, and assert four metric properties: d(A,A)≈0 (identity), d(A,B)>0 (positivity), d(A,B)≈d(B,A) (symmetry), d(A,C)>d(A,B) (monotonicity with ground distance). Proves the optimal transport surface produces geometrically meaningful distances (R015 wave 4).",
+      "env_requirements": {
+        "requires_llm": false,
+        "requires_simd": false
+      }
+    },
+    {
       "id": "C-RAG-01",
       "kind": "composite",
       "title": "RAG end-to-end (embed → store → query → rerank)",
